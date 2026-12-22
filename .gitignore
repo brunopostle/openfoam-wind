@@ -13,3 +13,4 @@ out/
 constant/triSurface/building.stl
 constant/members.json
 system/buildingDomain
+__pycache__/
