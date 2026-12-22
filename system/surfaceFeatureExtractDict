@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-buildings.obj
+building.stl
 {
     #includeEtc "caseDicts/surface/surfaceFeatureExtractDict.cfg"
 }

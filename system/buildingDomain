@@ -1,0 +1,13 @@
+// Written by tools/ifc_to_cfd.py from building_01.ifc
+xMin -30;
+xMax 98;
+yMin -30;
+yMax 38;
+zMin 0;
+zMax 36;
+xCells 64;
+yCells 34;
+zCells 18;
+boxMin (-6 -6 -3);
+boxMax (26 14 12);
+outsidePoint (-12 4 12);

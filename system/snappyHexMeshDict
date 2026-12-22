@@ -16,13 +16,15 @@ FoamFile
 
 #includeEtc "caseDicts/mesh/generation/snappyHexMeshDict.cfg"
 
+#include "buildingDomain"
+
 castellatedMesh on;
 snap            on;
 addLayers       off;
 
 geometry
 {
-    buildings.obj
+    building.stl
     {
         type triSurfaceMesh;
         name buildings;
@@ -31,8 +33,8 @@ geometry
     refinementBox
     {
         type box;
-        min  (  0   0   0);
-        max  (250 180  90);
+        min  $boxMin;
+        max  $boxMax;
     }
 }
 
@@ -40,7 +42,7 @@ castellatedMeshControls
 {
     features
     (
-      { file  "buildings.eMesh"; level 1; }
+      { file  "building.eMesh"; level 3; }
     );
 
     refinementSurfaces
@@ -61,7 +63,7 @@ castellatedMeshControls
         }
     }
 
-    locationInMesh (1 1 1);
+    locationInMesh $outsidePoint;
 }
 
 snapControls

@@ -40,7 +40,7 @@ buildingSurface
         buildings
         {
             type        patch;
-            patches     (buildings);
+            patches     ("buildings_.*");
             interpolate false;
         }
     }
@@ -52,24 +52,11 @@ buildingSurfaceVtk
     surfaceFormat   vtk;
 }
 
-buildingMeanPressure
-{
-    type            surfaceFieldValue;
-    libs            (fieldFunctionObjects);
-    regionType      patch;
-    name            buildings;
-    operation       areaAverage;
-    fields          (pStatic);
-    writeFields     false;
-    writeControl    timeStep;
-    writeInterval   10;
-}
-
 buildingForces
 {
     type            forces;
     libs            (forces);
-    patches         (buildings);
+    patches         ("buildings_.*");
     rho             rhoInf;
     rhoInf          1.225;
     CofR            (0 0 0);
