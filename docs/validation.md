@@ -3,12 +3,10 @@
 Bruno Postle, December 2026. Work in progress: see [What this does not
 show](#what-this-does-not-show).
 
-We intend to move our structural analysis from proprietary software to an open
-source toolchain: [IfcOpenShell](https://ifcopenshell.org) and Bonsai for the
-model, [ifc_structural_mechanics](https://github.com/brunopostle/ifc_structural_mechanics)
-(ISM) with CalculiX for the analysis. We will do that as fast as we can show
-that each part gives the right answers, and these reports are where we show it,
-to ourselves and to anyone checking our work. ISM's own checks against hand
+This work uses open source tools throughout: [IfcOpenShell](https://ifcopenshell.org)
+and Bonsai for the model, [OpenFOAM](https://www.openfoam.com) for the wind, and
+[ifc_structural_mechanics](https://github.com/brunopostle/ifc_structural_mechanics)
+(ISM) with CalculiX for the analysis. ISM's own checks against hand
 calculations, Code_Aster and RFEM 6 (the RFEM models and results by Robert,
 balrobs on GitHub) are in ISM's repository and run on every commit. This
 report covers a step before analysis: wind loads.
