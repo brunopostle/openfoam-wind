@@ -1,0 +1,34 @@
+out/building_01_wind/results.json: ISM 0.3.0, results schema 1.30, factor 1
+Wind 000
+  CFD pressure force, N          9110.6        -7.2       321.4
+  IFC actions, N                 9110.7        -6.9       321.1
+  given to the solver, N         9110.7        -6.9       321.1
+  reactions, N                  -9110.7         6.9      -321.1
+  IFC actions moment, Nm         1272.6     41994.7    -36491.0
+  solver moment, Nm              1272.6     41994.7    -36491.0
+  IFC against CFD 3.4e-05 of the largest component; imbalance 1.9e-04 N, 4.3e-03 Nm; load check within tolerance: True
+Wind 090
+  CFD pressure force, N            20.0      9045.8       608.7
+  IFC actions, N                   20.1      9046.3       608.1
+  given to the solver, N           20.1      9046.3       608.1
+  reactions, N                    -20.1     -9046.3      -608.1
+  IFC actions moment, Nm       -39872.2     -2504.7     36418.0
+  solver moment, Nm            -39872.2     -2504.7     36418.0
+  IFC against CFD 5.8e-05 of the largest component; imbalance 1.2e-04 N, 2.4e-03 Nm; load check within tolerance: True
+Wind 180
+  CFD pressure force, N         -9102.6        -3.2       658.1
+  IFC actions, N                -9102.3        -1.9       656.8
+  given to the solver, N        -9102.3        -1.9       656.8
+  reactions, N                   9102.3         1.9      -656.8
+  IFC actions moment, Nm         2668.8    -46140.5     36350.8
+  solver moment, Nm              2668.8    -46140.5     36350.8
+  IFC against CFD 1.4e-04 of the largest component; imbalance 2.3e-04 N, 8.7e-03 Nm; load check within tolerance: True
+Wind 270
+  CFD pressure force, N            -1.4     -9083.3       580.5
+  IFC actions, N                   -1.3     -9082.8       580.0
+  given to the solver, N           -1.3     -9082.8       580.0
+  reactions, N                      1.3      9082.8      -580.0
+  IFC actions moment, Nm        44846.9     -2455.2    -36711.9
+  solver moment, Nm             44846.9     -2455.2    -36711.9
+  IFC against CFD 5.7e-05 of the largest component; imbalance 1.7e-04 N, 4.3e-03 Nm; load check within tolerance: True
+warnings: W-JNT-001, W-JNT-002, W-LOD-015, W-MSH-001, W-MSH-002, W-SEC-001, W-SEC-002, W-SEC-007

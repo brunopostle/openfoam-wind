@@ -1,0 +1,18 @@
+out/shed_wind/results.json: ISM 0.3.0, results schema 1.30, factor 2.52
+Wind 000
+  CFD pressure force, N         23276.1        -2.4     23165.1
+  IFC actions, N                23276.1        -2.4     23165.1
+  given to the solver, N        23276.1        -2.4     23165.1
+  reactions, N                 -23276.1         2.4    -23165.1
+  IFC actions moment, Nm        92662.7    -12419.0    -93129.0
+  solver moment, Nm             92665.6     10435.4    -93177.2
+  IFC against CFD 4.7e-08 of the largest component; imbalance 3.3e-03 N, 1.5e-02 Nm; load check within tolerance: True
+Wind 090
+  CFD pressure force, N             1.2     35592.8     37780.1
+  IFC actions, N                    1.2     35592.8     37780.1
+  given to the solver, N            1.2     35592.8     37780.1
+  reactions, N                     -1.2    -35592.8    -37780.1
+  IFC actions moment, Nm          303.3   -226677.7    213566.0
+  solver moment, Nm            -58230.1   -226676.2    213568.5
+  IFC against CFD 2.7e-07 of the largest component; imbalance 3.3e-03 N, 7.7e-02 Nm; load check within tolerance: True
+warnings: W-SEC-001
