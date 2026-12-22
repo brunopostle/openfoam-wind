@@ -10,3 +10,6 @@ constant/triSurface/*.eMesh
 *.foam
 VTK/
 out/
+constant/triSurface/building.stl
+constant/members.json
+system/buildingDomain

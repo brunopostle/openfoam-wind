@@ -66,7 +66,25 @@ def main():
     parser.add_argument("ifc")
     parser.add_argument("--model", help="IfcStructuralAnalysisModel Name or GlobalId")
     parser.add_argument("--case", default=".", help="OpenFOAM case directory")
+    parser.add_argument(
+        "--direction",
+        type=float,
+        default=0.0,
+        help="the way the wind blows, degrees anticlockwise from the model's +x",
+    )
     args = parser.parse_args()
+
+    # The CFD wind blows along +x: turn the model by -direction about z.
+    # Everything written (STL, origins, axes) is in the turned frame; locations
+    # and forces in each member's local axes are the same in either.
+    angle = np.radians(-args.direction)
+    turn = np.array(
+        [
+            [np.cos(angle), -np.sin(angle), 0.0],
+            [np.sin(angle), np.cos(angle), 0.0],
+            [0.0, 0.0, 1.0],
+        ]
+    )
 
     extractor = Extractor(args.ifc)
     model = (
@@ -86,22 +104,25 @@ def main():
     all_points = []
     for n, member in enumerate(surfaces):
         name = f"m{n:03d}"
-        normal = np.array(member.normal, dtype=float)
-        x_axis = np.array(member.local_x, dtype=float)
+        normal = turn @ np.array(member.normal, dtype=float)
+        x_axis = turn @ np.array(member.local_x, dtype=float)
         members[name] = {
             "ifc_guid": member.ifc_guid,
             "load_transfer": isinstance(member, LoadTransferSurface),
-            "origin": list(map(float, member.origin)),
+            "origin": list(map(float, turn @ np.array(member.origin, dtype=float))),
             "x": list(map(float, x_axis)),
             "y": list(map(float, np.cross(normal, x_axis))),
             "z": list(map(float, normal)),
             # Outline and openings in the member's local axes, metres
-            "outline": local_2d(member.geometry, member.origin, x_axis, normal),
-            "holes": [local_2d(h, member.origin, x_axis, normal) for h in member.holes],
+            "outline": local_2d(member.geometry, member.origin, turn.T @ x_axis, turn.T @ normal),
+            "holes": [
+                local_2d(h, member.origin, turn.T @ x_axis, turn.T @ normal)
+                for h in member.holes
+            ],
         }
         lines.append(f"solid {name}")
         for tri in triangulate(member.geometry, member.holes):
-            a, b, c = (np.array(p) for p in tri)
+            a, b, c = (turn @ np.array(p) for p in tri)
             facet = np.cross(b - a, c - a)
             facet /= np.linalg.norm(facet)
             lines.append(f"  facet normal {facet[0]:.6g} {facet[1]:.6g} {facet[2]:.6g}")
@@ -132,7 +153,10 @@ def main():
         "zCells": round((domain["zMax"] - domain["zMin"]) / base),
     }
     box = {"boxMin": lo - height, "boxMax": hi + [3 * height, height, height]}
-    text = ["// Written by tools/ifc_to_cfd.py from " + Path(args.ifc).name]
+    text = [
+        f"// Written by tools/ifc_to_cfd.py from {Path(args.ifc).name},"
+        f" wind direction {args.direction:g} degrees from the model's +x"
+    ]
     text += [f"{k} {v:.6g};" for k, v in domain.items()]
     text += [f"{k} {v};" for k, v in cells.items()]
     text += [f"{k} ({v[0]:.6g} {v[1]:.6g} {v[2]:.6g});" for k, v in box.items()]

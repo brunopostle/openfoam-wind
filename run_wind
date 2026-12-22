@@ -1,0 +1,31 @@
+#!/bin/sh
+# Wind load cases from CFD, one per direction, into a copy of an IFC file.
+#   ./run_wind model.ifc out.ifc 0 90 180 270
+# Each direction: export the analysis model turned so the wind blows along +x,
+# mesh, solve, and add a load case 'Wind <direction>' to out.ifc. Each run's
+# logs, VTK and forces are kept in out/runs/<model>_<direction>/.
+# ifc_structural_mechanics must be importable (PYTHONPATH).
+set -e
+cd "${0%/*}"
+ifc="$(realpath "$1")"; out="$(realpath -m "$2")"; shift 2
+cp "$ifc" "$out"
+for direction in "$@"
+do
+    name="Wind $(printf %03d "$direction")"
+    keep="out/runs/$(basename "$ifc" .ifc)_$(printf %03d "$direction")"
+    echo "== $name"
+    ./foam ./Allclean > /dev/null
+    rm -rf VTK postProcessing
+    python3 tools/ifc_to_cfd.py "$ifc" --direction "$direction"
+    ./foam -c '. $WM_PROJECT_DIR/bin/tools/RunFunctions
+        ./Allrun.pre &&
+        runApplication decomposePar &&
+        restore0Dir -processor &&
+        runParallel simpleFoam &&
+        runApplication reconstructPar -latestTime &&
+        runApplication foamToVTK -latestTime -no-internal -no-point-data \
+            -fields "(pStatic Cp)" -patches "(\"buildings_.*\")"' > /dev/null
+    python3 tools/cfd_to_ifc.py "$out" "$out" --name "$name"
+    rm -rf "$keep"; mkdir -p "$keep"
+    cp -r log.* VTK postProcessing constant/members.json system/buildingDomain "$keep"/
+done

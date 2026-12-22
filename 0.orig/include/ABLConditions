@@ -1,0 +1,13 @@
+// The approaching wind: a neutral atmospheric boundary layer, log profile.
+// The building is turned so that the wind always blows along +x here.
+Uref                 25;            // m/s at Zref
+Zref                 10;            // m
+zDir                 (0 0 1);
+flowDir              (1 0 0);
+z0                   uniform 0.05;  // m, roughness length (EN 1991-1-4 terrain II)
+d                    uniform 0;     // m, displacement height
+
+// Starting values, about those of the profile at Zref
+UStart               (25 0 0);
+kStart               12;
+epsilonStart         1.8;

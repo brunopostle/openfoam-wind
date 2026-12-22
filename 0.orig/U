@@ -1,9 +1,5 @@
 /*--------------------------------*- C++ -*----------------------------------*\
-| =========                 |                                                 |
-| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
-|  \\    /   O peration     | Version:  v2606                                 |
-|   \\  /    A nd           | Website:  www.openfoam.com                      |
-|    \\/     M anipulation  |                                                 |
+  Atmospheric boundary layer inflow (from the turbineSiting tutorial)
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
@@ -12,28 +8,26 @@ FoamFile
     class       volVectorField;
     object      U;
 }
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-Uinlet          (10 0 0);
+#include        "include/ABLConditions"
 
 dimensions      [0 1 -1 0 0 0 0];
 
-internalField   uniform (0 0 0);
+internalField   uniform $UStart;
 
 boundaryField
 {
     inlet
     {
-        type            fixedValue;
-        value           uniform $Uinlet;
+        type            atmBoundaryLayerInletVelocity;
+        #include        "include/ABLConditions"
     }
-
     outlet
     {
-        type            pressureInletOutletVelocity;
-        value           uniform (0 0 0);
+        type            inletOutlet;
+        inletValue      uniform (0 0 0);
+        value           $internalField;
     }
-
     wall
     {
         type            noSlip;
@@ -41,6 +35,3 @@ boundaryField
 
     #includeEtc "caseDicts/setConstraintTypes"
 }
-
-
-// ************************************************************************* //

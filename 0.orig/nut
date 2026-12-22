@@ -1,9 +1,5 @@
 /*--------------------------------*- C++ -*----------------------------------*\
-| =========                 |                                                 |
-| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
-|  \\    /   O peration     | Version:  v2606                                 |
-|   \\  /    A nd           | Website:  www.openfoam.com                      |
-|    \\/     M anipulation  |                                                 |
+  Atmospheric boundary layer inflow (from the turbineSiting tutorial)
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
@@ -12,7 +8,8 @@ FoamFile
     class       volScalarField;
     object      nut;
 }
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include        "include/ABLConditions"
 
 dimensions      [0 2 -1 0 0 0 0];
 
@@ -25,13 +22,19 @@ boundaryField
         type            calculated;
         value           uniform 0;
     }
-
     outlet
     {
         type            calculated;
         value           uniform 0;
     }
-
+    // The rough ground keeps the profile: wall function of its roughness
+    ground
+    {
+        type            atmNutkWallFunction;
+        boundNut        false;
+        z0              $z0;
+        value           uniform 0;
+    }
     wall
     {
         type            nutkWallFunction;
@@ -40,6 +43,3 @@ boundaryField
 
     #includeEtc "caseDicts/setConstraintTypes"
 }
-
-
-// ************************************************************************* //

@@ -146,7 +146,7 @@ def main():
 
     ifc.write(args.output)
     print(f"{args.name}: {n_forces} forces on {len(members) - len(missing)} members")
-    print(f"total force (N): {np.array2string(total, precision=1)}")
+    print(f"total force (N, CFD axes: x along the wind): {np.array2string(total, precision=1)}")
     if largest_move[1]:
         print(f"largest location moved onto its face: {largest_move[0]:.3f} m ({largest_move[1]})")
     if missing:
