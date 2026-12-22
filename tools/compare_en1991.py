@@ -11,10 +11,11 @@ With several runs (directions), the zones are those for wind along the model's
 largest (D) or smallest (others) over the runs and both sides: EN 1991-1-4 7.1
 gives cpe as the most onerous within +-45 degrees of a direction.
 
-Cp is referred to the inlet's Uref (at Zref). EN 1991-1-4 refers cpe to the
-peak velocity pressure at the reference height ze (= h for h <= b); the run's
-probe gives the mean wind approaching the building at roof height, and Cp is
-given again referred to that.
+Cp is referred to the inlet's Uref at Zref (25 m/s at 10 m = h here), the
+undisturbed wind at the building: an empty domain keeps the inlet profile to
+within 2% (out/empty). EN 1991-1-4 refers cpe to the velocity pressure at the
+reference height ze (= h for h <= b). The probe 2 h upstream reads less, as
+the building slows the air there, and is not a reference.
 """
 
 import json
@@ -58,12 +59,7 @@ def run_faces(run):
         z = turn @ np.array(m["z"])
         for c, area, cp in zip(s.cell_centers().points, s.cell_data["Area"], s.cell_data["Cp"]):
             faces.append((z, turn @ c, area, cp))
-    rescale = None
-    probe_file = next(run.glob("postProcessing/approachingWind/*/U"), None)
-    if probe_file:
-        last = [l for l in probe_file.read_text().splitlines() if not l.startswith("#")][-1]
-        rescale = (25.0 / float(last.split()[1].strip("("))) ** 2
-    return direction, faces, rescale
+    return direction, faces, None
 
 
 def zone_means(faces, rescale):
@@ -106,8 +102,7 @@ def main():
         table[direction] = means
     directions = sorted(table)
     print(f"box d = {d:.2f} m along x, b = {b:.2f} m, h = {h:.2f} m; h/d = {h / d:.2f}, "
-          f"e = {e:.2f} m. Cp referred to the approaching wind at roof height "
-          f"(probe 2 h upstream); zones for wind along +x, sides 1 (y = 0) and 2 apart")
+          f"e = {e:.2f} m. Cp referred to the inlet's 25 m/s at 10 m; zones for wind along +x, sides 1 (y = 0) and 2 apart")
     cpe = walls_cpe(h / d) | ROOF_CPE
     print(f"{'zone':5}" + "".join(f"{f'{t:g} deg':>9}" for t in directions)
           + f"{'envelope':>10}{'cpe,10':>11}")

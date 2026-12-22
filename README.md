@@ -32,24 +32,29 @@ OpenFOAM v2606 (openfoam.com) in the `opencfd/openfoam-run:2606` container
 - Totals: the members' forces equal OpenFOAM's pressure force; ISM's reactions
   balance them to ~1e-3 N, its load-totals check passes.
 - A closed 10 x 20 x 10 m box, realizable k-epsilon, Cp referred to the
-  approaching wind at roof height, against cpe,10:
+  inlet's 25 m/s at 10 m (= h), against cpe,10:
 
   | zone | 0 deg, surfaces 0.21 m | envelope 0-45 deg, surfaces 0.42 m | cpe,10 |
   |---|---|---|---|
-  | A | -0.85 | -0.81 | -1.20 |
-  | B | -0.55 | -0.54 | -0.80 |
-  | D | +0.76 | +0.74 | +0.80 |
-  | E | -0.32 | -0.50 | -0.50 |
-  | F | -1.34 | -1.48 | -1.80 |
-  | G | -1.29 | -1.15 | -1.20 |
-  | H | -0.64 | -0.65 | -0.70 |
+  | A | -0.70 | -0.68 | -1.20 |
+  | B | -0.46 | -0.45 | -0.80 |
+  | D | +0.63 | +0.62 | +0.80 |
+  | E | -0.26 | -0.44 | -0.50 |
+  | F | -1.12 | -1.25 | -1.80 |
+  | G | -1.07 | -0.95 | -1.20 |
+  | H | -0.53 | -0.54 | -0.70 |
 
   EN 1991-1-4 7.1 gives cpe as the most onerous within +-45 degrees, hence
-  the envelope. Side-wall and roof-corner suctions stay low: steady RANS
-  under-predicts separation at sharp edges (standard and realizable
-  k-epsilon alike); the finer surface mesh raised F by 12% at 0 degrees.
-- The approaching wind at roof height is 22.8 m/s for 25 m/s at the inlet:
-  the profile decays over the fetch (top boundary a symmetry plane), so the
-  pressures are about 17% low unless referred to the probe.
+  the envelope. Every zone is below cpe,10, by 10-45%: the side walls and
+  roof corners most, as steady RANS under-predicts separation at sharp edges
+  (standard and realizable k-epsilon alike; the finer surface mesh raised F
+  by 12%). cpe,10 are codified values from peak pressures in wind tunnels, so
+  this is not like for like: the next check is against measured mean Cp (the
+  TPU aerodynamic database of low-rise buildings, the Silsoe cube).
+- The inlet profile holds: in the box's domain without the box (out/empty,
+  probes at the inlet, the building, x = 60 m and the outlet) the wind at each
+  height changes by under 2% and follows the log law above the first cell.
+  The probe 2 h upstream of the box reads 22.8 m/s at roof height because the
+  box slows the air there: it is not a reference.
 - The shed's load-transfer cladding: walls span between columns and eaves
   beams; a supported edge with no member along it is E-LOD-014 in ISM.
