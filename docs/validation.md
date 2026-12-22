@@ -1,99 +1,124 @@
 # Wind loads from CFD for IFC structural analysis models: validation
 
-Bruno Postle, December 2026. Work in progress: see [What this does not
-show](#what-this-does-not-show).
+Bruno Postle, December 2026. This is work in progress. Refer to [What this
+does not show](#what-this-does-not-show).
 
-This work uses open source tools throughout: [IfcOpenShell](https://ifcopenshell.org)
-and Bonsai for the model, [OpenFOAM](https://www.openfoam.com) for the wind, and
-[ifc_structural_mechanics](https://github.com/brunopostle/ifc_structural_mechanics)
-(ISM) with CalculiX for the analysis. ISM's own checks against hand
-calculations, Code_Aster and RFEM 6 (the RFEM models and results by Robert,
-balrobs on GitHub) are in ISM's repository and run on every commit. This
-report covers a step before analysis: wind loads.
+This work uses only open source tools:
 
-The codes give wind pressure coefficients for simple shapes. For anything else
-we would otherwise need a wind tunnel. This repository tries the other route:
-a steady CFD run in [OpenFOAM](https://www.openfoam.com) on the surfaces of the
-IFC structural analysis model, its surface pressures written back into the IFC
-file as one load case per wind direction, which ISM (or any program that reads
-IFC structural loads) then analyses. The question here is whether the
-pressures are right and whether they arrive in the structural model intact.
+- [IfcOpenShell](https://ifcopenshell.org) and Bonsai make the model.
+- [OpenFOAM](https://www.openfoam.com) calculates the wind.
+- [ifc_structural_mechanics](https://github.com/brunopostle/ifc_structural_mechanics)
+  (ISM) and CalculiX do the structural analysis.
+
+ISM has its own validation in its repository. It compares ISM with hand
+calculations, Code_Aster and RFEM 6, and it runs on every commit. Robert
+(balrobs on GitHub) made the RFEM models and results. This report is about one
+step before the analysis: the wind loads.
+
+The design codes give wind pressure coefficients for simple shapes only. For
+other shapes, an engineer usually needs a wind tunnel test. This repository
+tries a different method:
+
+1. A steady CFD run in OpenFOAM calculates the wind pressures on the surfaces
+   of the IFC structural analysis model.
+2. A script writes the pressures back into the IFC file. Each wind direction
+   becomes one load case.
+3. ISM, or a different program that reads IFC structural loads, analyses the
+   model.
+
+This report answers two questions. Are the pressures correct? Do the loads
+arrive in the structural model without loss?
 
 ## Summary
 
-- **The loads arrive intact.** Each load case's total force in the IFC file
-  equals OpenFOAM's pressure force on the building to within 1.4e-4 of its
-  largest component, and ISM's reactions balance the loads to 3e-3 N. ISM's
-  own check, which adds up the IFC file's actions by a separate route, finds
-  nothing lost or moved.
-- **The approaching wind is what we asked for.** In the domain without a
-  building, the wind at each height stays within 2% of the inlet's from inlet
-  to outlet, and follows the log law.
-- **The mean pressures match a wind tunnel.** On the UWO/NIST generic low
-  building (Test 3, 40 ft eaves, open country) the CFD's mean Cp at 655
-  pressure taps correlates with the measured means at 0.978 and 0.969 for two
-  wind directions, with an rms difference of 0.11 and 0.13. Suction at the
-  roof's leading edge is right too. Where the CFD differs it is the more
-  onerous.
-- **The mean pressures are below EN 1991-1-4's cpe,10 by 10-45%** on a box.
-  This is not a fault of the CFD: cpe,10 are codified from peak pressures, the
-  CFD gives means (previous point).
-- **So static design loads need a peak factor.** We use mean Cp x qp, with
-  qp = (1 + 7 Iv) qm (EN 1991-1-4 4.5). That covers the gusts of the
-  approaching wind, not the turbulence the building makes where the flow
-  separates, at roof edges and side walls. Choosing that factor is the next
-  piece of work.
+- **The loads arrive without loss.** In each load case, the total force in the
+  IFC file agrees with the OpenFOAM pressure force to 1.4e-4 of its largest
+  component. The ISM reactions balance the loads to 3e-3 N. ISM also adds up
+  the actions in the IFC file by a separate method. This check finds no lost
+  or moved load.
+- **The approaching wind is correct.** In a domain without a building, the
+  wind speed at each height changes by less than 2% from inlet to outlet. The
+  wind profile agrees with the log law.
+- **The mean pressures agree with a wind tunnel.** The comparison uses the
+  UWO/NIST generic low building (Test 3, 40 ft eaves, open country). At 655
+  pressure taps, the correlation between the CFD and the measured mean Cp is
+  0.978 and 0.969 for two wind directions. The rms difference is 0.11 and
+  0.13. The CFD also gets the suction at the leading edge of the roof. Where
+  the CFD is different, its suction is a little larger.
+- **The mean pressures on a box are 10-45% less than the cpe,10 of EN
+  1991-1-4.** This is not an error in the CFD. The code derives cpe,10 from
+  peak pressures. The CFD gives mean pressures.
+- **The static design loads are 1.2 x mean Cp x qp.** The peak velocity
+  pressure qp is (1 + 7 Iv) qm (EN 1991-1-4 4.5). The wind tunnel data show
+  that mean Cp x qp is up to 18% less than the peak in most zones. A factor
+  of 1.2 covers all zones except two side wall zones, where the loads are
+  small.
 
 ## Method
 
 ![Wind speed in the vertical plane through the middle of the UWO building, wind from the left](images/uwo_im_090_section.png)
 
-1. **Geometry from the structural model.** `tools/ifc_to_cfd.py` reads the
-   IFC file with ISM's extractor and takes the mid-surfaces of its surface
-   members (walls, slabs, roofs) and load-transfer surfaces (cladding that
-   carries load to a frame without stiffness of its own). Each becomes a solid
-   of a multi-solid STL, so each member is its own patch in OpenFOAM, and
-   `members.json` keeps each patch's GlobalId and local axes. The model is
-   turned so the wind always blows along +x in the CFD. We mesh the analysis
-   model's surfaces, not the architectural bodies: those are where the loads
-   will be applied, and a frame structure is expected to carry its cladding as
-   load-transfer surfaces.
-2. **Mesh.** `snappyHexMesh` in a domain 5H upstream, 15H downstream, 5H to
-   each side and 6H high (H the building's height), background cells H/3,
-   refined to level 4 (H/48) at the surfaces.
-3. **Wind.** A neutral atmospheric boundary layer at the inlet
-   (`atmBoundaryLayerInlet`: log profile, 25 m/s at 10 m, roughness length
-   z0), rough ground (`atmNutkWallFunction`), realizable k-epsilon,
-   `simpleFoam` for 400 iterations (forces steady to under 0.1% over the last
-   50).
-4. **Back to IFC.** `tools/cfd_to_ifc.py` takes each face's force (pressure
-   times area along its normal) from `foamToVTK`'s patches, sums it over
-   0.5 m squares in the member's local axes, and writes an
-   `IfcStructuralLoadSingleForce` at each square's centroid, together a
-   DISCRETE `IfcStructuralSurfaceAction` in LOCAL_COORDS on the member, in a
-   new `IfcStructuralLoadCase` (VARIABLE_Q, WIND_W) per direction. The total
-   force is kept exactly; the moment is off by at most the force times half a
-   square. A factor (the gust factor) multiplies the forces and is recorded in
-   the load case's Description.
-5. **Analysis.** ISM reads the DISCRETE actions like any others.
+1. **Geometry.** `tools/ifc_to_cfd.py` reads the IFC file with the ISM
+   extractor. It takes the mid-surfaces of these items:
+   - The surface members (walls, slabs and roofs).
+   - The load-transfer surfaces. These are cladding surfaces that have no
+     stiffness. They transfer their load to a frame.
 
-`./run_wind model.ifc out.ifc 0 90 180 270` does all of it, a load case per
-direction listed.
+   Each surface becomes one solid in a multi-solid STL file. Thus each member
+   is a separate patch in OpenFOAM. The file `members.json` keeps the GlobalId
+   and the local axes of each patch. The script turns the model so that the
+   wind always blows along +x.
 
-## 1. The loads arrive intact
+   The CFD uses the surfaces of the analysis model, not the architectural
+   bodies. The reason is that the loads go on these surfaces. A frame
+   structure must model its cladding as load-transfer surfaces.
+2. **Mesh.** `snappyHexMesh` makes the mesh. H is the height of the building.
+   The domain extends 5H upstream, 15H downstream and 5H to each side. Its
+   height is 6H. The background cells are H/3. At the surfaces, the mesh is
+   refined to level 4 (H/48).
+3. **Wind.** The inlet has a neutral atmospheric boundary layer
+   (`atmBoundaryLayerInlet`). It has a log profile, with 25 m/s at 10 m and a
+   roughness length z0. The ground is rough (`atmNutkWallFunction`). The
+   turbulence model is realizable k-epsilon. `simpleFoam` runs for 400
+   iterations. Over the last 50 iterations, the forces change by less than
+   0.1%.
+4. **Return to IFC.** `tools/cfd_to_ifc.py` does these steps for each member:
+   1. It reads the force on each face from the `foamToVTK` patches. The force
+      is the pressure times the area, along the face normal.
+   2. It adds the forces in squares of 0.5 m in the local axes of the member.
+   3. It writes an `IfcStructuralLoadSingleForce` at the centroid of each
+      square. Together these forces make a DISCRETE
+      `IfcStructuralSurfaceAction` in LOCAL_COORDS on the member.
 
-`tools/check_roundtrip.py` compares, for each wind load case, OpenFOAM's
-pressure force on the building (its `forces` function object, turned back to
-the model's axes) with what ISM read from the IFC file, what it gave CalculiX,
-and the reactions. Two models:
+   Each direction gets a new `IfcStructuralLoadCase` (VARIABLE_Q, WIND_W). The
+   total force does not change. The moment changes by not more than the force
+   times half a square. A factor multiplies all forces. The script records the
+   factor in the Description of the load case.
+5. **Analysis.** ISM reads the DISCRETE actions as it reads all other actions.
 
-- **building_01** from IfcOpenShell's
-  [analysis-models](https://github.com/IfcOpenShell/analysis-models): a small
-  building of walls, slabs and beams with an opening in its roof, four directions,
-  factor 1. 867 forces on 12 members per direction.
-- **A portal frame shed** (`make_models.py shed`) whose walls and roof are
-  load-transfer surfaces spanning between columns and eaves beams, two
-  directions, factor 2.52.
+The command `./run_wind model.ifc out.ifc 0 90 180 270` does all these steps.
+It makes one load case for each direction in the list.
+
+## 1. The loads arrive without loss
+
+`tools/check_roundtrip.py` compares four forces for each wind load case:
+
+- The OpenFOAM pressure force on the building. This comes from the `forces`
+  function object, turned back to the axes of the model.
+- The force that ISM read from the IFC file.
+- The force that ISM gave to CalculiX.
+- The reactions.
+
+The check uses two models:
+
+- **building_01** from the IfcOpenShell
+  [analysis-models](https://github.com/IfcOpenShell/analysis-models). This is
+  a small building of walls, slabs and beams, with an opening in its roof. It
+  has four directions and a factor of 1. Each direction has 867 forces on 12
+  members.
+- **A portal frame shed** (`make_models.py shed`). Its walls and roof are
+  load-transfer surfaces between the columns and the eaves beams. It has two
+  directions and a factor of 2.52.
 
 | model, load case | CFD force (x, y, z), N | IFC actions, N | ISM reactions, N | imbalance, N |
 |---|---|---|---|---|
@@ -104,34 +129,38 @@ and the reactions. Two models:
 | shed, Wind 000 (x 2.52) | 23276.1, -2.4, 23165.1 | 23276.1, -2.4, 23165.1 | -23276.1, 2.4, -23165.1 | 3.3e-3 |
 | shed, Wind 090 (x 2.52) | 1.2, 35592.8, 37780.1 | 1.2, 35592.8, 37780.1 | -1.2, -35592.8, -37780.1 | 3.3e-3 |
 
-ISM's results.json has, for each load case, the force and moment of the file's
-actions worked out apart from the loads it writes (`load_conversion`): for
-building_01 the two agree to 4e-4 N and 3e-3 Nm, and every load case passes.
-On the shed the moment the solver gets differs from the file's by 23 kNm and
-58 kNm. That is by design: a load-transfer surface passes each part of its
-load to the nearest supported edge, which moves the resultant of a load that
-is not uniform (here the roof's suction, strongest at the windward eaves)
-towards the edge it is strongest at. ISM records how far
-(`load_transfer_moment_Nm`) and allows for it, so its check still finds a lost
-load. Full output: `docs/results/roundtrip_*.txt`.
+ISM does a second check. It calculates the force and the moment of the actions
+in the file by a separate method. It records them in `load_conversion` in
+results.json. For building_01, the two methods agree to 4e-4 N and 3e-3 Nm.
+All load cases pass.
 
-Two things this exercise found that a user must know:
+On the shed, the moment that the solver gets is different from the moment in
+the file. The difference is 23 kNm and 58 kNm. This is correct. A load-transfer
+surface sends each part of its load to the nearest supported edge. Thus the
+resultant of a load that is not uniform moves towards the edge where the load
+is largest. Here, the roof suction is largest at the windward eaves. ISM
+records the movement (`load_transfer_moment_Nm`) and allows for it. Thus its
+check can still find a lost load. The full output is in
+`docs/results/roundtrip_*.txt`.
 
-- A member smaller than a CFD cell, or one no air reaches, gets no patch and
-  no wind load. `cfd_to_ifc.py` lists them (building_01 has one, a
-  0.1 x 0.2 m plate).
-- An edge of a load-transfer surface held by nothing in the model (the shed's
-  cladding at the ground, first time round) makes ISM stop with E-LOD-014
-  rather than lose the load. The cladding's foot edges need a member or a
-  support.
+This work found two conditions that a user must know about:
 
-## 2. The approaching wind holds its profile
+- A member that is smaller than a CFD cell gets no patch. A member that the
+  air does not reach also gets no patch. These members get no wind load.
+  `cfd_to_ifc.py` lists them. building_01 has one: a plate of 0.1 x 0.2 m.
+- An edge of a load-transfer surface must have a member or a support. If no
+  item holds the edge, ISM stops with error E-LOD-014. It does not lose the
+  load. On the first run, the foot edges of the shed cladding had this
+  problem.
 
-A known trouble with ABL inflow in RANS is that the profile decays along an
-empty domain, so the building sees a different wind from the one specified.
-The box's domain without the box (41k cells, z0 0.05 m), mean wind speed at
-probes along the domain (m/s; cell-centre values, the first cell's centre is at
-1.67 m):
+## 2. The approaching wind keeps its profile
+
+In RANS, an atmospheric boundary layer profile can decay along an empty
+domain. If it decays, the building gets a different wind from the specified
+wind. This test uses the domain of the box without the box (41k cells, z0
+0.05 m). The table gives the mean wind speed at probes along the domain, in
+m/s. The values are at the cell centres. The centre of the first cell is at
+1.67 m.
 
 | height probed, m | x = -45 m (inlet) | 5 m (the building) | 60 m | 150 m (outlet) | spread |
 |---|---|---|---|---|---|
@@ -141,21 +170,24 @@ probes along the domain (m/s; cell-centre values, the first cell's centre is at
 | 20 | 27.85 | 27.92 | 28.04 | 28.25 | 1.4% |
 | 40 | 31.32 | 31.42 | 31.46 | 31.39 | 0.4% |
 
-The log law with z0 0.05 m gives 16.7 m/s at 1.67 m and 25.0 m/s at 10 m
-(24.2 at the 8.33 m cell centre). So the pressures can be referred to the
-inlet's profile. A probe 2H upstream of a building reads low because the
-building slows the air there (22.8 m/s at roof height against 25.0 for the
-box): it is not a reference, and rescaling to it would overstate Cp by about
-17%.
+With z0 0.05 m, the log law gives 16.7 m/s at 1.67 m. It gives 25.0 m/s at
+10 m, and 24.2 m/s at the cell centre of 8.33 m. Thus the pressures can use the
+inlet profile as their reference.
+
+Do not use a probe upstream of the building as the reference. The building
+slows the air in front of it. At 2H upstream of the box, a probe at roof
+height reads 22.8 m/s, not 25.0 m/s. A reference from this probe makes Cp
+approximately 17% too large.
 
 ## 3. A box against EN 1991-1-4
 
 ![Mean Cp on the 10 x 20 x 10 m box, wind along +x from the near left, referred to the inlet's dynamic pressure at 10 m](images/box_000_cp.png)
 
-A closed box 10 m along the wind, 20 m across and 10 m high, z0 0.05 m, Cp
-referred to the inlet's mean dynamic pressure at 10 m (the box's height),
-zone averages (`tools/compare_en1991.py`) against cpe,10 (EN 1991-1-4:2005
-Tables 7.1 and 7.2, h/d = 1):
+The box is closed. It is 10 m along the wind, 20 m across the wind and 10 m
+high, with z0 0.05 m. The reference for Cp is the mean dynamic pressure of the
+inlet at 10 m, which is the height of the box. `tools/compare_en1991.py` gives
+the average Cp in each zone. The table compares these with cpe,10 from EN
+1991-1-4:2005, Tables 7.1 and 7.2, with h/d = 1.
 
 | zone | 0 deg, surfaces 0.21 m | envelope 0-45 deg, surfaces 0.42 m | cpe,10 |
 |---|---|---|---|
@@ -167,27 +199,41 @@ Tables 7.1 and 7.2, h/d = 1):
 | G (roof, windward edge) | -1.07 | -0.95 | -1.20 |
 | H (roof, middle) | -0.53 | -0.54 | -0.70 |
 
-The code's cpe is the most onerous over wind directions within 45 degrees
-(EN 1991-1-4 7.1), hence the envelope of four runs. Standard k-epsilon gave
-nearly the same (`docs/results/box_000_kEpsilon_en1991.txt`); halving the
-surface cells raised F by 12% and changed the rest by a few per cent.
+The code's cpe is the largest value for wind directions within 45 degrees
+(EN 1991-1-4 7.1). Thus the table gives the envelope of four runs.
 
-Every zone is below cpe,10, the side walls and roof corners most. On its own
-this could mean that steady RANS misses suction at sharp edges, a known
-weakness of k-epsilon models. Section 4 shows that it is not the reason here.
+Two more runs checked the sensitivity:
+
+- Standard k-epsilon gave almost the same values
+  (`docs/results/box_000_kEpsilon_en1991.txt`).
+- Surface cells of half the size increased F by 12%. The other zones changed
+  by a few per cent.
+
+All zones are less than cpe,10. The side walls and the roof corners have the
+largest differences. Steady RANS with k-epsilon is known to calculate too
+little suction at sharp edges. Section 4 shows that this is not the cause
+here.
 
 ## 4. Against a wind tunnel
 
 ![Measured and computed mean Cp, UWO Test 3 IM1 building, UWO angle 90 (wind across the long side)](images/uwo_im_090.png)
 
-The University of Western Ontario's tests of generic low buildings for NIST
-(Ho, Surry and Morrish, BLWT-SS20-2003) are published with the time series and
-statistics of every pressure tap. We used Test 3: a building 125 x 80 ft
-(38.1 x 24.4 m) on plan with a 1/4:12 gable roof, here with 40 ft (12.19 m)
-eaves, in open country (file IM1, scaled z0 0.03 m), at two wind angles. The
-tunnel's mean Cp per tap, referred to its mean dynamic pressure at eave height,
-against the CFD's at the nearest face (within 0.17 m, median 0.09 m), referred
-to the inlet profile's at eave height:
+The University of Western Ontario (UWO) tested generic low buildings for NIST
+(Ho, Surry and Morrish, BLWT-SS20-2003). The published data include the time
+series and the statistics of each pressure tap.
+
+This comparison uses Test 3, file IM1:
+
+- The building is 125 x 80 ft (38.1 x 24.4 m) on plan.
+- The roof is a gable with a slope of 1/4:12.
+- The eaves are at 40 ft (12.19 m).
+- The terrain is open country, with a scaled z0 of 0.03 m.
+- Two wind angles are compared.
+
+The reference for the tunnel Cp is the mean dynamic pressure at eave height.
+The reference for the CFD Cp is the dynamic pressure of the inlet profile at
+eave height. Each tap is compared with the nearest CFD face. The nearest face
+is not more than 0.17 m from the tap, with a median of 0.09 m.
 
 | surface | UWO 90 deg | CFD | UWO 0 deg | CFD |
 |---|---|---|---|---|
@@ -202,10 +248,14 @@ to the inlet profile's at eave height:
 
 ![The same at UWO angle 0 (wind along the long side)](images/uwo_im_000.png)
 
-The CFD finds the means the tunnel measured, the roof's leading-edge suction
-included; where they differ, the CFD's suction is a little stronger. So the
-box's gap to cpe,10 is not RANS failing at the edges: cpe,10 are envelopes of
-coefficients derived from peak pressures, and a mean is a different quantity.
+The CFD calculates the mean pressures that the tunnel measured. This includes
+the suction at the leading edge of the roof. Where the two are different, the
+CFD suction is a little larger.
+
+Thus the CFD does not fail at the edges of the box in section 3. The
+difference has a different cause. The code derives cpe,10 from peak pressures,
+and the CFD gives mean pressures. These are different quantities. Section 5
+measures the difference.
 
 ![Mean Cp on the UWO building, CFD, wind from the near left](images/uwo_im_090_cp.png)
 
@@ -213,32 +263,97 @@ coefficients derived from peak pressures, and a mean is a different quantity.
 
 ![Streamlines released upstream at 0.3 times the eave height](images/uwo_im_090_streamlines.png)
 
+## 5. Peak pressures against mean pressures
+
+Steady RANS gives mean pressures. A static design load needs a peak value. EN
+1991-1-4 gets the peak from the peak velocity pressure qp = (1 + 7 Iv) qm. This
+covers the gusts in the approaching wind. It does not cover the turbulence
+that the building makes where the flow separates.
+
+The UWO time series show the true peaks. Section 4 shows that the CFD means
+agree with the tunnel means. Thus this section uses the tunnel means in place
+of the CFD means.
+
+`tools/uwo_peaks.py` does these steps for each of the 37 wind angles of IM1:
+
+1. It divides the building into the zones of EN 1991-1-4: roof zones F, G, H
+   and I (7.2.3, flat roof with sharp eaves) and wall zones A to E (7.2.2).
+   The zones are for the principal wind direction nearest the wind angle.
+2. At each instant, it calculates the average Cp of each zone. The weight of
+   each tap is the area nearest that tap.
+3. It divides the record into 10 parts and finds the extreme of each part. It
+   fits a Gumbel distribution to the 10 extremes, by the method of moments.
+4. From this fit, it calculates the expected extreme in 10 minutes at full
+   scale. EN 1991-1-4 uses a mean wind over 10 minutes. The full record is
+   0.64 h at full scale.
+
+`tools/uwo_peak_table.py` then finds the largest values for each wind sector.
+One sector is the wind along the ridge (UWO angle 0, plus or minus 45
+degrees). The other sector is the wind across the ridge (90 and 270 degrees,
+which are the same by symmetry). The peak is divided by 1 + 7 Iv = 2.165, the
+value at eave height for z0 0.03 m. Thus all values in the table are
+coefficients on qp.
+
+| zone | cpe,10 | mean, along / across | peak, along / across | factor needed, along / across |
+|---|---|---|---|---|
+| F (roof, windward corners) | -1.80 | -1.32 / -1.39 | -1.46 / -1.45 | 1.10 / 1.04 |
+| G (roof, windward edge) | -1.20 | -1.41 / -1.11 | -1.39 / -1.21 | 0.98 / 1.09 |
+| H (roof, middle) | -0.70 | -0.73 / -0.83 | -0.82 / -0.82 | 1.13 / 0.98 |
+| I (roof, leeward) | -0.20 | -0.40 / -0.36 | -0.40 / -0.34 | 1.01 / 0.95 |
+| A (side wall, front) | -1.20 | -0.73 / -0.77 | -0.83 / -0.82 | 1.13 / 1.06 |
+| B (side wall, middle) | -0.80 | -0.27 / -0.36 | -0.37 / -0.43 | 1.37 / 1.21 |
+| C (side wall, rear) | -0.50 | -0.11 / - | -0.19 / - | 1.68 / - |
+| D (windward wall) | +0.71 / +0.73 | +0.68 / +0.60 | +0.80 / +0.67 | 1.18 / 1.12 |
+| E (leeward wall) | -0.32 / -0.37 | -0.31 / -0.48 | -0.35 / -0.44 | 1.10 / 0.92 |
+
+The factor needed is the peak divided by the mean. The results are:
+
+- On the roof and on walls A, D and E, mean x qp is not more than 18% less
+  than the peak.
+- The roof edge and corner zones, where the flow separates, need no larger
+  factor than the other zones. Zone F needs 1.04 to 1.10.
+- Side wall zones B and C need 1.21 to 1.68. But their coefficients are small,
+  and cpe,10 is 2 to 6 times their peak.
+- A floor at cpe,10 does not solve the problem. It is still 8-12% less than
+  the peak in zones H, D and E with the wind along the ridge.
+- The peaks over the full record are approximately 10% larger than the peaks
+  over 10 minutes.
+
+**Decision.** The static design loads are 1.2 x mean Cp x qp. Give
+`cfd_to_ifc.py` the factor 1.2 (1 + 7 Iv(ze)). For example, at eave height
+12.19 m and z0 0.03 m, the factor is 1.2 x 2.165 = 2.6.
+
+These peaks are averages over a full zone. They apply to frames and to other
+members that span a zone. Purlins, cladding and fixings carry load from
+smaller areas, and they get larger peaks. The full results are in
+`docs/results/uwo_im_peaks.csv` and `docs/results/uwo_im_peaks.txt`.
+
 ## What this does not show
 
-- **Peak pressures.** Steady RANS gives means. Static design loads from it are
-  mean Cp x qp, which covers the gusts of the approaching wind but not the
-  building's own turbulence in separated zones, where peak over mean is larger.
-  The UWO files have Lieblein-fitted peak Cp for every tap, to calibrate a
-  factor per zone, or a floor at the code's cpe. Until then these loads are
-  not a substitute for the code's in separated zones.
-- **Internal pressure.** Only the air outside a closed building is modelled.
-  cpi has to come from the code and be added as its own load case.
-- **Friction.** Only pressure is written; friction on long surfaces (EN
-  1991-1-4 5.3(3)) is not.
-- **Dynamic response.** Static loads only: cs cd, along-wind resonance and
-  vortex shedding are outside this.
-- **Mesh independence.** One step of surface refinement was tried (F rose 12%
-  between 0.42 and 0.21 m cells); there is no full mesh study.
-- **Other buildings.** One wind tunnel building at two angles, of one family
-  (low, gable roofed, open country). Tall buildings, surroundings and
-  interference are untested.
-- **Other solvers.** One CFD code and one turbulence model family.
+- **Small areas.** Section 5 calibrates the peak factor on full zones. It does
+  not give loads for cladding and fixings. Use the code for these items.
+- **Internal pressure.** The CFD models only the air outside a closed
+  building. Get cpi from the code and add it as a separate load case.
+- **Friction.** The script writes only pressure. It does not write the
+  friction on long surfaces (EN 1991-1-4 5.3(3)).
+- **Dynamic response.** The loads are static only. The structural factor
+  cs cd, along-wind resonance and vortex shedding are not included.
+- **Mesh independence.** One step of surface refinement was tried. F
+  increased by 12% between cells of 0.42 m and 0.21 m. There is no full mesh
+  study.
+- **Other buildings.** The comparison uses one wind tunnel building, of one
+  type: low, with a gable roof, in open country. The peak factor comes from
+  this building only. Tall buildings, surrounding buildings and interference
+  are not tested.
+- **Other solvers.** The work uses one CFD code and one family of turbulence
+  models.
 
 ## Reproducing this
 
-Every result comes from `simpleFoam`, 400 iterations, on 6 processes in
-`opencfd/openfoam-run:2606` (OpenFOAM v2606) under podman on Fedora 43, with
-ISM 0.3.0. Settings as committed unless listed:
+All results come from `simpleFoam`, 400 iterations, on 6 processes. The
+container is `opencfd/openfoam-run:2606` (OpenFOAM v2606) under podman on
+Fedora 43. The ISM version is 0.3.0. The settings are as committed, except as
+the table shows.
 
 | result | model | z0 | turbulence | surface cells | cells |
 |---|---|---|---|---|---|
@@ -249,23 +364,42 @@ ISM 0.3.0. Settings as committed unless listed:
 | empty domain | the box's domain, no box | 0.05 m | realizable k-eps | none | 41k |
 | round trip | building_01, `make_models.py shed` | 0.05 m | realizable k-eps | level 4 | |
 
-    export PYTHONPATH=~/src/ifc_structural_mechanics/src
-    python3 tools/make_models.py gable out/uwo_im.ifc
-    # z0 0.03 in 0.orig/include/ABLConditions for the UWO comparison
-    ./run_wind out/uwo_im.ifc out/uwo_im_wind.ifc 90 180
-    curl -O https://s3.amazonaws.com/nist-el/resilience_multihazards/winddata/ss20-test3/im1/im1.zip
-    # inner files ADW025o100D040a0900.zip (90 deg) and ...a3600.zip (0 deg), HDF4
-    python3 tools/compare_uwo.py out/runs/uwo_im_090 ADW025o100D040a0900.HDF plot.png taps.csv
-    pvbatch --force-offscreen-rendering tools/render_cfd.py out/runs/uwo_im_090 \
-        docs/images/uwo_im_090 --height 12.19 --z0 0.03
+To make the UWO comparison and the peak table:
 
-The run named 180 is UWO's 0 (360) degrees: UWO's angle theta is direction
-180 - theta here.
+1. Set z0 to 0.03 in `0.orig/include/ABLConditions`.
+2. Run these commands:
 
-`docs/results/` keeps what this report needs without rerunning: the
-comparisons' output (`*.txt`), every tap's measured and computed mean Cp
-(`uwo_im_*_taps.csv`), the force histories and domains of the runs, the empty
-domain's probes, and the round-trip checks.
+       export PYTHONPATH=~/src/ifc_structural_mechanics/src
+       python3 tools/make_models.py gable out/uwo_im.ifc
+       ./run_wind out/uwo_im.ifc out/uwo_im_wind.ifc 90 180
+       curl -O https://s3.amazonaws.com/nist-el/resilience_multihazards/winddata/ss20-test3/im1/im1.zip
+
+3. Extract the inner files from `im1.zip`. `ADW025o100D040a0900.zip` is
+   90 deg and `ADW025o100D040a3600.zip` is 0 deg. Each contains an HDF4 file.
+4. Run these commands:
+
+       python3 tools/compare_uwo.py out/runs/uwo_im_090 ADW025o100D040a0900.HDF plot.png taps.csv
+       pvbatch --force-offscreen-rendering tools/render_cfd.py out/runs/uwo_im_090 \
+           docs/images/uwo_im_090 --height 12.19 --z0 0.03
+
+5. For the peak table, extract all 37 inner files and run these commands:
+
+       python3 tools/uwo_peaks.py peaks.csv ADW025o100D040a*.HDF
+       python3 tools/uwo_peak_table.py peaks.csv
+
+The run named 180 is UWO angle 0 (360) degrees. A UWO angle theta is the
+direction 180 - theta in this repository.
+
+`docs/results/` keeps the data that this report needs, so that you need not
+run the CFD again. It contains:
+
+- The output of the comparisons (`*.txt`).
+- The measured and the calculated mean Cp at each tap (`uwo_im_*_taps.csv`).
+- The peak and the mean Cp of each zone at each wind angle
+  (`uwo_im_peaks.csv`).
+- The force histories and the domains of the runs.
+- The probes of the empty domain.
+- The round-trip checks.
 
 ## References
 
@@ -275,7 +409,8 @@ domain's probes, and the round-trip checks.
   Group, University of Western Ontario.
   [Report](https://www.nist.gov/document/blwt-ss20-2003pdf);
   [data](https://www.nist.gov/el/mssd/nist-aerodynamic-database/university-western-ontario-data-sets).
-  The per-tap tables in `docs/results/` are derived from these data.
+  The per-tap and per-zone tables in `docs/results/` are derived from these
+  data.
 - EN 1991-1-4:2005, *Eurocode 1: Actions on structures - Part 1-4: General
   actions - Wind actions*. Tables 7.1 and 7.2; 4.5 for the peak velocity
   pressure.

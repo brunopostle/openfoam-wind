@@ -5,7 +5,8 @@
 # mesh, solve, and add a load case 'Wind <direction>' to out.ifc. Each run's
 # logs, VTK (building patches and the flow field, for
 # tools/render_cfd.py) and forces are kept in out/runs/<model>_<direction>/.
-# FACTOR=2.32 multiplies the forces (a gust factor). ifc_structural_mechanics
+# FACTOR multiplies the forces: 1.2 (1 + 7 Iv(ze)) for static design loads
+# (docs/validation.md section 5), 2.6 at 12.2 m in open country. ifc_structural_mechanics
 # must be importable (PYTHONPATH).
 set -e
 cd "${0%/*}"

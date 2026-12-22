@@ -75,7 +75,7 @@ def main():
         "--factor",
         type=float,
         default=1.0,
-        help="multiply every force: a gust factor qp/qm on the mean pressures",
+        help="multiply every force: 1.2 (1 + 7 Iv(ze)) for static design loads",
     )
     args = parser.parse_args()
 
