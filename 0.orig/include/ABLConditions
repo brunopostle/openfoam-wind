@@ -4,7 +4,7 @@ Uref                 25;            // m/s at Zref
 Zref                 10;            // m
 zDir                 (0 0 1);
 flowDir              (1 0 0);
-z0                   uniform 0.05;  // m, roughness length (EN 1991-1-4 terrain II)
+z0                   uniform 0.05;  // m, roughness length (EN 1991-1-4 terrain II; 0.03 for the UWO comparison)
 d                    uniform 0;     // m, displacement height
 
 // Starting values, about those of the profile at Zref

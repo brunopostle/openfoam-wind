@@ -2,6 +2,7 @@
 
     python3 tools/make_models.py box out/box.ifc
     python3 tools/make_models.py shed out/shed.ifc
+    python3 tools/make_models.py gable out/uwo_im.ifc
 
 box:  a closed concrete box, d = 10 m along x, b = 20 m along y, h = 10 m:
       four walls and a roof, 0.2 m shells, their feet held (all six).
@@ -224,5 +225,47 @@ def shed(path, length=12.0, width=8.0, h=5.0):
     w.write(path)
 
 
+def gable(path, length=38.1, width=24.384, eave=12.192, rise=0.254):
+    """A closed gabled box, ridge along x at the middle of its width.
+
+    Defaults: the UWO generic model of Test 3 (BLWT-SS20-2003), 125 x 80 ft,
+    40 ft eaves, 1/4:12 roof (rise 40 ft x 1/48 = 0.83 ft), in metres.
+    """
+    w = Writer("Gable")
+    concrete = w.material("Concrete", 3.0e10, 0.2, 2500.0)
+    L, W, H, R = length, width, eave, rise
+    ridge = H + R
+    walls = [
+        w.surface("Wall South", [(0, 0, 0), (L, 0, 0), (L, 0, H), (0, 0, H)],
+                  (0, -1, 0), (1, 0, 0), 0.2, concrete),
+        w.surface("Gable East", [(L, 0, 0), (L, W, 0), (L, W, H), (L, W / 2, ridge), (L, 0, H)],
+                  (1, 0, 0), (0, 1, 0), 0.2, concrete),
+        w.surface("Wall North", [(L, W, 0), (0, W, 0), (0, W, H), (L, W, H)],
+                  (0, 1, 0), (-1, 0, 0), 0.2, concrete),
+        w.surface("Gable West", [(0, W, 0), (0, 0, 0), (0, 0, H), (0, W / 2, ridge), (0, W, H)],
+                  (-1, 0, 0), (0, -1, 0), 0.2, concrete),
+    ]
+    slope = (R / (W / 2))
+    n = (0.0, -slope, 1.0)
+    n_s = tuple(v / sum(c * c for c in n) ** 0.5 for v in n)
+    n_n = (n_s[0], -n_s[1], n_s[2])
+    roof_s = w.surface("Roof South", [(0, 0, H), (L, 0, H), (L, W / 2, ridge), (0, W / 2, ridge)],
+                       n_s, (1, 0, 0), 0.2, concrete)
+    roof_n = w.surface("Roof North", [(L, W, H), (0, W, H), (0, W / 2, ridge), (L, W / 2, ridge)],
+                       n_n, (-1, 0, 0), 0.2, concrete)
+    corners = [(0, 0), (L, 0), (L, W), (0, W)]
+    for i, wall in enumerate(walls):
+        (ax, ay), (bx, by) = corners[i], corners[(i + 1) % 4]
+        w.edge(f"Foot {i}", (ax, ay, 0), (bx, by, 0), [wall], held=True)
+        w.edge(f"Corner {i}", (bx, by, 0), (bx, by, H), [wall, walls[(i + 1) % 4]])
+    w.edge("Eaves S", (0, 0, H), (L, 0, H), [walls[0], roof_s])
+    w.edge("Eaves N", (L, W, H), (0, W, H), [walls[2], roof_n])
+    w.edge("Ridge", (0, W / 2, ridge), (L, W / 2, ridge), [roof_s, roof_n])
+    for x, wall in ((L, walls[1]), (0, walls[3])):
+        w.edge(f"Verge S {x}", (x, 0, H), (x, W / 2, ridge), [wall, roof_s])
+        w.edge(f"Verge N {x}", (x, W, H), (x, W / 2, ridge), [wall, roof_n])
+    w.write(path)
+
+
 if __name__ == "__main__":
-    {"box": box, "shed": shed}[sys.argv[1]](sys.argv[2])
+    {"box": box, "shed": shed, "gable": gable}[sys.argv[1]](sys.argv[2])
