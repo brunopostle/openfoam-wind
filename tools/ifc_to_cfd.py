@@ -54,6 +54,13 @@ def triangulate(outline, holes):
     return triangles
 
 
+def local_2d(corners, origin, x_axis, normal):
+    """Corners in a member's local x and y, measured from its origin."""
+    y_axis = np.cross(normal, x_axis)
+    relative = np.array(corners, dtype=float) - np.array(origin, dtype=float)
+    return [[float(p @ x_axis), float(p @ y_axis)] for p in relative]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("ifc")
@@ -88,6 +95,9 @@ def main():
             "x": list(map(float, x_axis)),
             "y": list(map(float, np.cross(normal, x_axis))),
             "z": list(map(float, normal)),
+            # Outline and openings in the member's local axes, metres
+            "outline": local_2d(member.geometry, member.origin, x_axis, normal),
+            "holes": [local_2d(h, member.origin, x_axis, normal) for h in member.holes],
         }
         lines.append(f"solid {name}")
         for tri in triangulate(member.geometry, member.holes):
