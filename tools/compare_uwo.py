@@ -1,6 +1,6 @@
 """Compare CFD mean Cp on the UWO generic low building with the wind tunnel.
 
-    python3 tools/compare_uwo.py out/runs/uwo_im_090 ADW025o100D040a0900.HDF [plot.png]
+    python3 tools/compare_uwo.py out/runs/uwo_im_090 ADW025o100D040a0900.HDF [plot.png [taps.csv]]
 
 The UWO/NIST data (BLWT-SS20-2003) give each tap's mean Cp referred to the
 tunnel's upper reference speed; times 1 / Roof_Height_Velocity_Ratio^2 it is
@@ -35,6 +35,7 @@ def log_u(z):
 def main():
     run, hdf = Path(sys.argv[1]), sys.argv[2]
     plot = sys.argv[3] if len(sys.argv) > 3 else None
+    table = sys.argv[4] if len(sys.argv) > 4 else None
 
     d = netCDF4.Dataset(hdf)
     theta = float(np.asarray(d["Wind_Angle"][:]).ravel()[0])
@@ -83,6 +84,15 @@ def main():
     print(f"all taps: correlation {r:.3f}, rms difference "
           f"{np.sqrt(((measured - computed) ** 2).mean()):.2f}, mean difference "
           f"{(computed - measured).mean():+.2f}")
+
+    if table:
+        with open(table, "w") as out:
+            out.write("tap,uwo_face,x_m,y_m,z_m,surface,cp_uwo_mean,cp_cfd_mean,distance_m\n")
+            for i in range(len(xyz)):
+                out.write(f"{numbers[i]},{int(taps[i, 1])},{xyz[i, 0]:.3f},{xyz[i, 1]:.3f},"
+                          f"{xyz[i, 2]:.3f},{kinds[i]},{measured[i]:.4f},{computed[i]:.4f},"
+                          f"{distance[i]:.3f}\n")
+        print(f"wrote {table}")
 
     if plot:
         import matplotlib

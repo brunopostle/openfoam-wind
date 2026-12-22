@@ -1,0 +1,19 @@
+box d = 10.00 m along x, b = 20.00 m, h = 10.00 m; h/d = 1.00, e = 20.00 m. Cp referred to the inlet's 25 m/s at 10 m; zones for wind along +x, sides 1 (y = 0) and 2 apart
+zone     0 deg  envelope     cpe,10
+A1       -0.70
+A2       -0.70
+                   -0.70      -1.20
+B1       -0.45
+B2       -0.46
+                   -0.46      -0.80
+D        +0.63
+                   +0.63      +0.80
+E        -0.26
+                   -0.26      -0.50
+F1       -1.12
+F2       -1.12
+                   -1.12      -1.80
+G        -1.07
+                   -1.07      -1.20
+H        -0.53
+                   -0.53      -0.70

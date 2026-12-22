@@ -1,0 +1,11 @@
+UWO ADW025o100D040a0900.HDF: angle 90 (direction 90 here), eave 12.19 m, Cp to eave height: tunnel x 2.317, CFD x 0.935
+taps 655, nearest CFD face within 0.17 m (median 0.09)
+surface                taps     UWO     CFD  rms diff
+windward wall            90   +0.53   +0.52      0.11
+side walls              141   -0.44   -0.53      0.12
+leeward wall             89   -0.14   -0.22      0.09
+roof, windward half     120   -0.88   -0.88      0.15
+roof, leeward half      215   -0.23   -0.30      0.09
+all taps: correlation 0.978, rms difference 0.11, mean difference -0.06
+wrote docs/results/uwo_im_090_taps.csv
+wrote docs/uwo_im_090.png

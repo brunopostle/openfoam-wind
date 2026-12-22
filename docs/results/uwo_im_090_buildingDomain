@@ -1,0 +1,14 @@
+// Written by tools/ifc_to_cfd.py from uwo_im.ifc, wind direction 90 degrees from the model's +x
+xMin -62.23;
+xMax 211.074;
+yMin -100.33;
+yMax 62.23;
+zMin 0;
+zMax 74.676;
+xCells 66;
+yCells 39;
+zCells 18;
+boxMin (-12.446 -50.546 -12.446);
+boxMax (61.722 12.446 24.892);
+outsidePoint (-24.7381 -18.8961 25.0459);
+probePoint (-24.892 -19.05 12.446);

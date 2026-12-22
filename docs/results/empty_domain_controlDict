@@ -1,0 +1,88 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     simpleFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         400;
+
+deltaT          1;
+
+writeControl    timeStep;
+
+writeInterval   100;
+
+purgeWrite      0;
+
+writeFormat     binary;
+
+writePrecision  6;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+functions
+{
+    profiles
+    {
+        type            probes;
+        libs            (sampling);
+        // x = {'inlet': -45, 'building': 5, 'downstream': 60, 'outlet': 150}; heights [1, 2, 5, 10, 20, 40], at y = 10
+        probeLocations
+        (
+            (-45 10 1)
+            (-45 10 2)
+            (-45 10 5)
+            (-45 10 10)
+            (-45 10 20)
+            (-45 10 40)
+            (5 10 1)
+            (5 10 2)
+            (5 10 5)
+            (5 10 10)
+            (5 10 20)
+            (5 10 40)
+            (60 10 1)
+            (60 10 2)
+            (60 10 5)
+            (60 10 10)
+            (60 10 20)
+            (60 10 40)
+            (150 10 1)
+            (150 10 2)
+            (150 10 5)
+            (150 10 10)
+            (150 10 20)
+            (150 10 40)
+        );
+        fields          (U k);
+        writeControl    timeStep;
+        writeInterval   400;
+    }
+}
+
+
+// ************************************************************************* //

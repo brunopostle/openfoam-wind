@@ -84,3 +84,44 @@ OpenFOAM v2606 (openfoam.com) in the `opencfd/openfoam-run:2606` container
   still lacks is the peak: qp x mean Cp covers the gusts of the approaching
   wind, not the building's own turbulence in separated zones (the UWO files
   have Lieblein-fitted peak Cp per tap to calibrate a factor against).
+
+## Reproducing the validation
+
+Every result above came from `simpleFoam`, 400 iterations (forces steady to
+<0.1% over the last 50), on 6 processes in `opencfd/openfoam-run:2606`
+(OpenFOAM v2606) under podman on Fedora 43. Settings as committed unless
+listed: realizable k-epsilon (`constant/turbulenceProperties`), inlet log
+profile Uref 25 m/s at Zref 10 m, rough ground (`atmNutkWallFunction`),
+domain 5H upstream, 15H downstream, 5H each side, 6H high, background cells
+H/3, surfaces refined to level 4 (H/48), 0.5 m force bins.
+
+| result | model | z0 | turbulence | surfaces | cells |
+|---|---|---|---|---|---|
+| UWO comparison, 90 and 0 deg | `make_models.py gable` | 0.03 m | realizable k-eps | level 4, 0.26 m | 280k, 286k |
+| box, 0 deg, fine | `make_models.py box` | 0.05 m | realizable k-eps | level 4, 0.21 m | 183k |
+| box, 0-45 deg envelope | `make_models.py box` | 0.05 m | realizable k-eps | level 3, 0.42 m | 125k-141k |
+| box, 0 deg, standard k-eps | `make_models.py box` | 0.05 m | k-epsilon | level 3, 0.42 m | 125k |
+| empty domain | the box's domain, no box | 0.05 m | realizable k-eps | none | 41k |
+
+    export PYTHONPATH=~/src/ifc_structural_mechanics/src
+    python3 tools/make_models.py gable out/uwo_im.ifc
+    # z0 0.03 in 0.orig/include/ABLConditions for the UWO comparison
+    ./run_wind out/uwo_im.ifc out/uwo_im_wind.ifc 90 180
+    curl -O https://s3.amazonaws.com/nist-el/resilience_multihazards/winddata/ss20-test3/im1/im1.zip
+    # inner files ADW025o100D040a0900.zip (90 deg) and ...a3600.zip (0 deg), HDF4
+    python3 tools/compare_uwo.py out/runs/uwo_im_090 ADW025o100D040a0900.HDF plot.png taps.csv
+
+`docs/results/` keeps what the write-up needs without rerunning: the
+comparison outputs (`*.txt`), every tap's measured and computed mean Cp
+(`uwo_im_*_taps.csv`), the force histories and domains of the runs, and the
+empty domain's profiles (probes at x = -45, 5, 60, 150 m, heights 1, 2, 5,
+10, 20, 40 m, y = 10 m; cell-centre values). `docs/uwo_im_*.png` are the
+plots. The UWO run named 180 is UWO's 0 (360) degrees: UWO angle theta is
+direction 180 - theta here.
+
+Sources: Ho, Surry and Morrish, *NIST/TTU Cooperative Agreement - Windstorm
+Mitigation Initiative: Wind Tunnel Experiments on Generic Low Buildings*,
+BLWT-SS20-2003, Alan G. Davenport Wind Engineering Group, UWO (report at
+https://www.nist.gov/document/blwt-ss20-2003pdf; data via
+https://www.nist.gov/el/mssd/nist-aerodynamic-database/university-western-ontario-data-sets).
+EN 1991-1-4:2005 Tables 7.1 and 7.2 for cpe,10.
