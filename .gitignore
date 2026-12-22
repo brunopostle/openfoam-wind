@@ -1,0 +1,10 @@
+dl/
+log.*
+/0/
+/[1-9]*/
+processor*/
+postProcessing/
+constant/polyMesh/
+constant/extendedFeatureEdgeMesh/
+constant/triSurface/*.eMesh
+*.foam

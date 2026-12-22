@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run a command in this case with OpenFOAM v2606 (the OpenCFD container), e.g.
+#   ./foam ./Allrun        ./foam ./Allclean        ./foam -c 'checkMesh'
+# On a machine with OpenCFD's native v2606 packages: openfoam2606 ./Allrun
+cd "${0%/*}" || exit
+exec podman run --rm --userns=keep-id -v "$PWD":/home/openfoam:Z \
+    docker.io/opencfd/openfoam-run:2606 "$@"
