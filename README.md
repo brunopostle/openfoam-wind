@@ -31,14 +31,23 @@ OpenFOAM v2606 (openfoam.com) in the `opencfd/openfoam-run:2606` container
 
 - Totals: the members' forces equal OpenFOAM's pressure force; ISM's reactions
   balance them to ~1e-3 N, its load-totals check passes.
-- A closed 10 x 20 x 10 m box (realizable k-epsilon, surfaces at 0.21 m), Cp
-  referred to the approaching wind at roof height, envelope over 0-45 degrees
-  (EN 1991-1-4 7.1: cpe is the most onerous within +-45 degrees):
-  D +0.76 (cpe,10 +0.80), E -0.50 (-0.50), G -1.29 (-1.20), H -0.65 (-0.70),
-  F -1.34 at 0 degrees, -1.48 at 0.42 m over 0-45 (-1.80),
-  A -0.85 (-1.20), B -0.55 (-0.80). Side-wall and roof-corner suctions are
-  low: steady RANS under-predicts separation at sharp edges (standard and
-  realizable k-epsilon alike); the finer surface mesh raised F by 12%.
+- A closed 10 x 20 x 10 m box, realizable k-epsilon, Cp referred to the
+  approaching wind at roof height, against cpe,10:
+
+  | zone | 0 deg, surfaces 0.21 m | envelope 0-45 deg, surfaces 0.42 m | cpe,10 |
+  |---|---|---|---|
+  | A | -0.85 | -0.81 | -1.20 |
+  | B | -0.55 | -0.54 | -0.80 |
+  | D | +0.76 | +0.74 | +0.80 |
+  | E | -0.32 | -0.50 | -0.50 |
+  | F | -1.34 | -1.48 | -1.80 |
+  | G | -1.29 | -1.15 | -1.20 |
+  | H | -0.64 | -0.65 | -0.70 |
+
+  EN 1991-1-4 7.1 gives cpe as the most onerous within +-45 degrees, hence
+  the envelope. Side-wall and roof-corner suctions stay low: steady RANS
+  under-predicts separation at sharp edges (standard and realizable
+  k-epsilon alike); the finer surface mesh raised F by 12% at 0 degrees.
 - The approaching wind at roof height is 22.8 m/s for 25 m/s at the inlet:
   the profile decays over the fetch (top boundary a symmetry plane), so the
   pressures are about 17% low unless referred to the probe.
