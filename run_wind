@@ -3,7 +3,8 @@
 #   ./run_wind model.ifc out.ifc 0 90 180 270
 # Each direction: export the analysis model turned so the wind blows along +x,
 # mesh, solve, and add a load case 'Wind <direction>' to out.ifc. Each run's
-# logs, VTK and forces are kept in out/runs/<model>_<direction>/.
+# logs, VTK (building patches and the flow field, for
+# tools/render_cfd.py) and forces are kept in out/runs/<model>_<direction>/.
 # FACTOR=2.32 multiplies the forces (a gust factor). ifc_structural_mechanics
 # must be importable (PYTHONPATH).
 set -e
@@ -24,8 +25,8 @@ do
         restore0Dir -processor &&
         runParallel simpleFoam &&
         runApplication reconstructPar -latestTime &&
-        runApplication foamToVTK -latestTime -no-internal -no-point-data \
-            -fields "(pStatic Cp)" -patches "(\"buildings_.*\")"' > /dev/null
+        runApplication foamToVTK -latestTime -no-point-data \
+            -fields "(U pStatic Cp)" -patches "(\"buildings_.*\")"' > /dev/null
     python3 tools/cfd_to_ifc.py "$out" "$out" --name "$name" --factor "${FACTOR:-1}"
     rm -rf "$keep"; mkdir -p "$keep"
     cp -r log.* VTK postProcessing constant/members.json system/buildingDomain "$keep"/
