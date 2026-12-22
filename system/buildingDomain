@@ -1,13 +1,14 @@
-// Written by tools/ifc_to_cfd.py from building_01.ifc, wind direction 270 degrees from the model's +x
-xMin -38;
-xMax 90;
-yMin -30;
-yMax 38;
+// Written by tools/ifc_to_cfd.py from shed.ifc, wind direction 90 degrees from the model's +x
+xMin -25;
+xMax 83;
+yMin -37;
+yMax 25;
 zMin 0;
-zMax 36;
-xCells 64;
-yCells 34;
+zMax 30;
+xCells 65;
+yCells 37;
 zCells 18;
-boxMin (-14 -6 -3);
-boxMax (18 14 12);
-outsidePoint (-20 4 12);
+boxMin (-5 -17 -5);
+boxMax (23 5 10);
+outsidePoint (-9.93817 -5.93817 10.0618);
+probePoint (-10 -6 5);

@@ -64,4 +64,15 @@ buildingForces
     writeInterval   10;
 }
 
+approachingWind
+{
+    type            probes;
+    libs            (sampling);
+    #include        "buildingDomain"
+    probeLocations  ($probePoint);
+    fields          (U);
+    writeControl    timeStep;
+    writeInterval   10;
+}
+
 // ************************************************************************* //

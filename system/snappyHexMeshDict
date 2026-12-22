@@ -49,7 +49,7 @@ castellatedMeshControls
     {
         buildings
         {
-            level (3 3);
+            level (4 4);
             patchInfo { type wall; }
         }
     }

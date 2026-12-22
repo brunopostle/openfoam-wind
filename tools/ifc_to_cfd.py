@@ -161,8 +161,13 @@ def main():
     text += [f"{k} {v};" for k, v in cells.items()]
     text += [f"{k} ({v[0]:.6g} {v[1]:.6g} {v[2]:.6g});" for k, v in box.items()]
     # A point in the air: above the building, upstream
-    outside = [lo[0] - 2 * height, (lo[1] + hi[1]) / 2, hi[2] + height]
+    # (off the background cells' faces by an odd fraction, as snappyHexMesh needs)
+    nudge = 0.0371 * base
+    outside = [lo[0] - 2 * height + nudge, (lo[1] + hi[1]) / 2 + nudge, hi[2] + height + nudge]
     text.append(f"outsidePoint ({outside[0]:.6g} {outside[1]:.6g} {outside[2]:.6g});")
+    # Where the approaching wind is measured: 2 H upstream, at roof height
+    probe = [lo[0] - 2 * height, (lo[1] + hi[1]) / 2, hi[2]]
+    text.append(f"probePoint ({probe[0]:.6g} {probe[1]:.6g} {probe[2]:.6g});")
     (case / "system" / "buildingDomain").write_text("\n".join(text) + "\n")
     print(f"{len(surfaces)} surfaces, height {height:.3g} m, cells {cells}")
 

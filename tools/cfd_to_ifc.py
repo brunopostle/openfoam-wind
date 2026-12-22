@@ -16,7 +16,7 @@ reached or which are smaller than a cell, are listed: they get no wind load.
 
 Usage:
     python3 tools/cfd_to_ifc.py model.ifc out.ifc [--case DIR] [--time T]
-        [--name 'Wind +x'] [--bin 0.5] [--model NAME]
+        [--name 'Wind +x'] [--bin 0.5] [--model NAME] [--factor F]
 """
 
 import argparse
@@ -71,6 +71,12 @@ def main():
     parser.add_argument("--name", default="Wind +x", help="load case name")
     parser.add_argument("--bin", type=float, default=0.5, help="bin size, metres")
     parser.add_argument("--model", help="IfcStructuralAnalysisModel Name or GlobalId")
+    parser.add_argument(
+        "--factor",
+        type=float,
+        default=1.0,
+        help="multiply every force: a gust factor qp/qm on the mean pressures",
+    )
     args = parser.parse_args()
 
     case = Path(args.case)
@@ -93,6 +99,10 @@ def main():
 
     case_group = ifcopenshell.api.structural.add_structural_load_case(
         ifc, name=args.name, action_type="VARIABLE_Q", action_source="WIND_W"
+    )
+    case_group.Description = (
+        f"Mean pressures of a steady CFD run (OpenFOAM, {step.name})"
+        + (f", times {args.factor:g}" if args.factor != 1.0 else "")
     )
     ifcopenshell.api.structural.assign_structural_load_group(
         ifc, load_groups=[case_group], structural_analysis_model=models[0]
@@ -121,7 +131,7 @@ def main():
                 if move > largest_move[0]:
                     largest_move = (move, m["ifc_guid"])
                 location = moved
-            f = force / force_unit
+            f = force * args.factor / force_unit
             values.append(
                 ifc.createIfcStructuralLoadSingleForce(
                     None, float(f[0]), float(f[1]), float(f[2]), None, None, None
@@ -145,6 +155,8 @@ def main():
         n_forces += len(values)
 
     ifc.write(args.output)
+    if args.factor != 1.0:
+        print(f"{args.name}: forces times {args.factor:g}")
     print(f"{args.name}: {n_forces} forces on {len(members) - len(missing)} members")
     print(f"total force (N, CFD axes: x along the wind): {np.array2string(total, precision=1)}")
     if largest_move[1]:
