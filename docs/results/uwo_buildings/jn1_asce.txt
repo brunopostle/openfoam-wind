@@ -1,0 +1,21 @@
+qh / qm at eave height (3.66 m, z0 0.03 m): 2.866; G qh / qm: 2.436
+mean on qm, peak on G qh, at eave height; envelopes over each sector
+
+wind               zone     Cp    mean    peak   need  code short
+along the ridge      WW   0.80    0.62    0.92   1.49         13%
+along the ridge      LW  -0.39   -0.24   -0.38   1.59         -1%
+along the ridge      SW  -0.70   -0.16   -0.26   1.62       -165%
+along the ridge      R1  -0.90   -1.03   -1.43   1.38         37%
+along the ridge      R2  -0.90   -0.71   -1.04   1.48         14%
+along the ridge      R3  -0.50   -0.34   -0.52   1.54          4%
+along the ridge      R4  -0.30   -0.30   -0.41   1.37         26%
+
+wind               zone     Cp    mean    peak   need  code short
+across the ridge     WW   0.80    0.63    0.81   1.28          1%
+across the ridge     LW  -0.50   -0.36   -0.44   1.24        -12%
+across the ridge     SW  -0.70   -0.31   -0.45   1.48        -54%
+across the ridge     R1  -0.90   -1.12   -1.39   1.24         35%
+across the ridge     R2  -0.90   -0.59   -0.85   1.44         -6%
+across the ridge     R3  -0.50   -0.37   -0.46   1.24         -8%
+across the ridge     R4  -0.30   -0.31   -0.36   1.19         18%
+

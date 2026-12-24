@@ -1,0 +1,25 @@
+1 + 7 Iv at eave height (7.32 m, z0 0.03 m): 2.274
+coefficients on qp at eave height; envelopes over each sector
+
+wind               zone  cpe,10       mean   peak   need  mean short  floor short
+along the ridge       F   -1.80      -1.36  -1.50   1.11         10%         -20%
+along the ridge       G   -1.20      -1.19  -1.24   1.04          4%           3%
+along the ridge       H   -0.70      -0.82  -0.89   1.08          7%           7%
+along the ridge       I   -0.20      -0.33  -0.33   1.00          0%           0%
+along the ridge       A   -1.20      -0.74  -0.82   1.10          9%         -46%
+along the ridge       B   -0.80      -0.36  -0.46   1.30         23%         -72%
+along the ridge       C   -0.50      -0.08  -0.16   1.87         46%        -219%
+along the ridge       D    0.70       0.56   0.70   1.25         20%          -0%
+along the ridge       E   -0.30      -0.30  -0.31   1.04          4%           4%
+
+wind               zone  cpe,10       mean   peak   need  mean short  floor short
+across the ridge      F   -1.80      -1.44  -1.53   1.07          6%         -17%
+across the ridge      G   -1.20      -1.13  -1.19   1.05          5%          -1%
+across the ridge      H   -0.70      -0.92  -0.94   1.02          2%           2%
+across the ridge      I   -0.20      -0.32  -0.29   0.93         -8%          -8%
+across the ridge      A   -1.20      -0.75  -0.86   1.15         13%         -40%
+across the ridge      B   -0.80      -0.42  -0.52   1.23         19%         -55%
+across the ridge      C   -0.50      -0.17  -0.25   1.48         33%         -98%
+across the ridge      D    0.71       0.53   0.61   1.16         13%         -16%
+across the ridge      E   -0.31      -0.41  -0.38   0.91        -10%         -10%
+

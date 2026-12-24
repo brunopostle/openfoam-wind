@@ -1,0 +1,14 @@
+ou1.csv: 126 pairs; mean Cp median 7.6%, 90th percentile 28.4%; peak10 median 6.4%, 90th percentile 17.3%
+ii1.csv: 126 pairs; mean Cp median 5.0%, 90th percentile 17.9%; peak10 median 4.6%, 90th percentile 13.0%
+ox1.csv: 119 pairs; mean Cp median 6.5%, 90th percentile 73.3%; peak10 median 5.2%, 90th percentile 36.6%
+jn1.csv: 126 pairs; mean Cp median 3.7%, 90th percentile 12.9%; peak10 median 5.8%, 90th percentile 14.2%
+ik1.csv: 126 pairs; mean Cp median 3.4%, 90th percentile 10.7%; peak10 median 5.3%, 90th percentile 12.1%
+im1.csv: 126 pairs; mean Cp median 2.7%, 90th percentile 8.6%; peak10 median 5.0%, 90th percentile 12.1%
+jp1.csv: 126 pairs; mean Cp median 2.9%, 90th percentile 9.9%; peak10 median 5.0%, 90th percentile 14.0%
+ou1_asce.csv: 108 pairs; mean Cp median 8.6%, 90th percentile 25.5%; peak60 median 8.0%, 90th percentile 19.2%
+ii1_asce.csv: 108 pairs; mean Cp median 5.2%, 90th percentile 15.0%; peak60 median 6.4%, 90th percentile 18.8%
+ox1_asce.csv: 102 pairs; mean Cp median 6.7%, 90th percentile 42.8%; peak60 median 7.6%, 90th percentile 31.2%
+jn1_asce.csv: 108 pairs; mean Cp median 3.4%, 90th percentile 7.6%; peak60 median 8.1%, 90th percentile 19.3%
+ik1_asce.csv: 108 pairs; mean Cp median 2.9%, 90th percentile 6.9%; peak60 median 7.0%, 90th percentile 15.3%
+im1_asce.csv: 99 pairs; mean Cp median 2.6%, 90th percentile 8.1%; peak60 median 6.7%, 90th percentile 14.0%
+jp1_asce.csv: 81 pairs; mean Cp median 2.9%, 90th percentile 10.1%; peak60 median 6.9%, 90th percentile 15.4%

@@ -1,6 +1,8 @@
 """Tabulate tools/uwo_peaks_asce.py's zone peaks against G x mean on qh (ASCE 7-22).
 
-    python3 tools/uwo_peak_table_asce.py peaks_asce.csv
+    python3 tools/uwo_peak_table_asce.py peaks_asce.csv [EAVE_FT]
+
+EAVE_FT is the building's eave height in ft at full scale, 40 (im1) unless given.
 
 ASCE 7-22 gives the MWFRS pressure as qh Kd G Cp. qh is the velocity pressure of
 the 3 s gust at roof height and G = 0.85 for a rigid building. Kd covers the
@@ -28,7 +30,7 @@ import csv
 import math
 import sys
 
-H, Z0, G, DURST = 40 * 0.3048, 0.03, 0.85, 1.52
+Z0, G, DURST = 0.03, 0.85, 1.52
 ORDER = ["WW", "LW", "SW", "R1", "R2", "R3", "R4"]
 
 
@@ -38,6 +40,7 @@ def kz(z):
 
 
 def main():
+    H = (float(sys.argv[2]) if len(sys.argv) > 2 else 40) * 0.3048
     ratio = kz(H) / kz(10) * DURST**2 / (math.log(H / Z0) / math.log(10 / Z0)) ** 2
     with open(sys.argv[1]) as f:
         rows = list(csv.DictReader(f))

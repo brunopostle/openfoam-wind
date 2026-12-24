@@ -53,6 +53,12 @@ arrive in the structural model without loss?
   that mean Cp x qp is up to 18% less than the peak in most zones. A factor
   of 1.2 covers all zones except two side wall zones, where the loads are
   small.
+- **On seven buildings of the database, 1.2 is sufficient in 88 of 98 zone
+  cases.** The buildings have eave heights of 3.7 m to 12.2 m and h/b of 0.05
+  to 1.0. In the other cases the loads are up to 10% less than the zone peak,
+  and 19% less in one case. The factor needed does not follow h/b. The
+  differences between buildings are of the same size as the error of one
+  estimate. The ASCE 7-22 factor 1.6 is sufficient in 86 of 94 cases.
 
 ## Method
 
@@ -328,6 +334,165 @@ members that span a zone. Purlins, cladding and fixings carry load from
 smaller areas, and they get larger peaks. The full results are in
 `docs/results/uwo_im_peaks.csv` and `docs/results/uwo_im_peaks.txt`.
 
+## 6. The peak factor on other buildings
+
+Section 5 finds the peak factor from one building. A different building can
+need a different factor. A tool must also know which buildings the factor
+applies to. This section does the calibration of section 5 again on six more
+buildings from the same UWO/NIST database. It answers two questions:
+
+1. Does the factor that a building needs change with its proportions?
+2. Which range of buildings does the calibration cover?
+
+This section uses the wind tunnel data only. It does not run the CFD on the
+six buildings. Section 4 shows that the CFD means agree with the tunnel means
+for im1.
+
+### The buildings
+
+All seven buildings are closed and low, with a gable roof, in open country
+(z0 0.03 m), at a scale of 1:100. The roof slopes are 1/4:12 (1.2 degrees) and
+1:12 (4.8 degrees). EN 1991-1-4 7.2.3 gives the flat roof zones for slopes of
+less than 5 degrees. Thus all seven roofs use the zones of section 5.
+
+| data set | test | plan (ft) | eave height (ft) | roof slope | h/b |
+|---|---|---|---|---|---|
+| ou1 | 5 | 160 x 250 | 12 | 1:12 | 0.05-0.07 |
+| ii1 | 3 | 80 x 125 | 12 | 1/4:12 | 0.10-0.15 |
+| ox1 | 5 | 160 x 250 | 40 | 1:12 | 0.16-0.25 |
+| jn1 | 4 | 40 x 62.5 | 12 | 1:12 | 0.19-0.30 |
+| ik1 | 3 | 80 x 125 | 24 | 1/4:12 | 0.19-0.30 |
+| im1 | 3 | 80 x 125 | 40 | 1/4:12 | 0.32-0.50 |
+| jp1 | 4 | 40 x 62.5 | 40 | 1:12 | 0.64-1.00 |
+
+im1 is the building of sections 4 and 5. h/b is the eave height divided by
+the long and by the short side of the plan. Thus the buildings cover eave
+heights of 3.7 m to 12.2 m, plan sides of 12 m to 76 m, and h/b of 0.05 to
+1.0.
+
+Each data set has 37 wind angles, except ox1, which has no file for angle 20.
+Each record is 0.64 hours at full scale. The report gives this duration for
+every open country test, from a full scale wind speed of 84 mph at roof height
+(Ho et al. 2003, section 2.2). Thus `uwo_peaks.py` uses the same record length
+for all seven buildings.
+
+### Method
+
+For EN 1991-1-4, the steps are those of section 5. Each building uses
+1 + 7 Iv at its own eave height.
+
+For ASCE 7-22, `tools/uwo_peaks_asce.py` does the same steps with the zones of
+ASCE 7-22 Figure 27.3-1: windward wall WW, leeward wall LW, side walls SW, and
+roof zones R1 to R4 (0 to h/2, h/2 to h, h to 2h and more than 2h from the
+windward edge). There are three more differences:
+
+- The peak is the expected peak in one hour. ASCE 49 refers peaks to one
+  hour.
+- The design pressure is Cp G qh, with G = 0.85 for a rigid building. qh is
+  the velocity pressure of the 3 s gust at roof height (exposure C).
+- `tools/uwo_peak_table_asce.py` divides each peak by G qh / qm. qm is the
+  mean dynamic pressure at eave height. qh / qm comes from Kz, the Durst
+  ratio 1.52 for open terrain, and a log profile with z0 0.03 m.
+
+The ISM tool uses k = 1.6 for ASCE 7-22. This value comes from im1 by the same
+method (ISM `docs/design/wind.md`).
+
+The script uses the roof zones of h/L of 0.5 or less for all buildings. jp1
+has h/L of 0.64 and 1.0, where Figure 27.3-1 has fewer roof zones. The factor
+needed is the peak of a zone divided by its own mean. Thus it does not use the
+code's Cp, but jp1's R1 to R3 are not the code's zones for that building.
+
+The factor needed is the peak divided by the mean, in each sector (wind along
+the ridge, wind across the ridge). The tables give the larger of the two
+sectors. The counts and percentiles use each sector separately. They use the
+main zones only: all zones except EN side wall zones B and C. In those two
+zones, the cpe,10 of the code is 2 to 6 times the peak (section 5).
+
+### Results
+
+Factor needed, EN 1991-1-4 (the tool uses k = 1.2):
+
+| set | h/b | F | G | H | I | A | B | C | D | E |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ou1 | 0.05-0.07 | **1.22** | 0.90 | 0.86 | 0.97 | 1.12 | 1.11 | 1.76 | 0.94 | 1.00 |
+| ii1 | 0.10-0.15 | 1.19 | 1.02 | 1.00 | 1.07 | 1.10 | 1.22 | 3.49 | 1.04 | 1.17 |
+| ox1 | 0.16-0.25 | 1.04 | 0.89 | 1.00 | 0.84 | 1.03 | 1.01 | 1.08 | 1.17 | 0.84 |
+| jn1 | 0.19-0.30 | 1.20 | 1.19 | 1.14 | 1.15 | **1.23** | 1.39 | 3.08 | **1.28** | **1.34** |
+| ik1 | 0.19-0.30 | 1.11 | 1.05 | 1.08 | 1.00 | 1.15 | 1.30 | 1.87 | **1.25** | 1.04 |
+| im1 | 0.32-0.50 | 1.10 | 1.09 | 1.13 | 1.01 | 1.13 | 1.37 | 1.68 | 1.18 | 1.10 |
+| jp1 | 0.64-1.00 | 1.19 | **1.27** | 1.13 | **1.49** | 1.16 | 1.35 | 1.24 | 1.20 | **1.23** |
+
+Factor needed, ASCE 7-22 (the tool uses k = 1.6):
+
+| set | h/b | WW | LW | SW | R1 | R2 | R3 | R4 |
+|---|---|---|---|---|---|---|---|---|
+| ou1 | 0.05-0.07 | 1.23 | 1.18 | 1.59 | 1.03 | 1.07 | 1.10 | 1.22 |
+| ii1 | 0.10-0.15 | 1.23 | 1.40 | **1.76** | 1.14 | 1.22 | 1.54 | 1.26 |
+| ox1 | 0.16-0.25 | 1.53 | 1.04 | 1.24 | 1.28 | 1.43 | 1.52 | 1.01 |
+| jn1 | 0.19-0.30 | 1.49 | 1.59 | **1.62** | 1.38 | 1.48 | 1.54 | 1.37 |
+| ik1 | 0.19-0.30 | **1.61** | 1.33 | 1.53 | 1.32 | 1.45 | 1.56 | 1.27 |
+| im1 | 0.32-0.50 | 1.60 | 1.42 | 1.47 | 1.33 | **1.87** | 1.25 | 1.36 |
+| jp1 | 0.64-1.00 | 1.57 | **1.61** | 1.53 | 1.42 | **1.86** | **1.85** | - |
+
+Bold values are more than the tool's k. jp1 has no R4, because its roof is
+less than 2h deep.
+
+Over all buildings, sectors and main zones:
+
+| code | k | cases | cases that need more than k | median | 90th percentile | 95th percentile | largest |
+|---|---|---|---|---|---|---|---|
+| EN 1991-1-4 | 1.2 | 98 | 10 | 1.06 | 1.21 | 1.25 | 1.49 |
+| ASCE 7-22 | 1.6 | 94 | 8 | 1.31 | 1.59 | 1.63 | 1.87 |
+
+### How accurate one estimate is
+
+The buildings are symmetric about their long axis. Thus wind from angle theta
+and wind from 360 - theta must give the same zone peaks. The difference
+between the two estimates shows the error in each. `tools/uwo_mirror_scatter.py`
+compares all these pairs:
+
+- The 10-minute peaks (EN) of a pair differ by a median of 5% to 6%. In 10% of
+  the pairs they differ by 12% to 17%. ox1 is worse (37%), because many of its
+  zone coefficients are small.
+- The one-hour peaks (ASCE) differ by a median of 6% to 8%.
+
+The factor needed is the largest value over the 9 to 10 angles of a sector.
+Thus the errors of each estimate make the factor needed larger, not smaller.
+
+### Findings
+
+- **k = 1.2 is sufficient in 88 of 98 cases.** In the other 10, the static
+  loads are up to 10% less than the zone peak (1.2 / 1.34). In one case they
+  are 19% less: jp1, zone I, wind across the ridge (1.2 / 1.49).
+- **k = 1.6 is sufficient in 86 of 94 cases.** The largest shortfall is 14%
+  (1.6 / 1.87), in zone R2 of im1 and jp1. ISM's design notes already record
+  this shortfall for im1.
+- **The factor needed does not follow h/b.** The cases that need more than
+  1.2 occur at all values of h/b, from 0.07 (ou1) to 1.0 (jp1). jn1 is low,
+  with h/b of 0.30 or less. It needs more than jp1, the most slender
+  building, in five of the seven main zones.
+- **The differences between buildings are of the same size as the error of
+  one estimate.** The values of more than 1.2 are 2% to 12% above it, except
+  jp1 zone I. Two estimates of the same peak differ by 12% or more in 10% of
+  the mirror pairs.
+- **The most slender building has the largest values on the leeward roof**
+  (EN I 1.49, ASCE R3 1.85). jp1 is at the edge of the data. No building in
+  the database is more slender.
+
+### What this means for the tool
+
+- The calibration covers closed low buildings with a flat or nearly flat
+  gable roof (slope of 1:12 or less), eave heights up to 12.2 m and h/b up to
+  1.0, in open country. There are no data outside this range. The ISM tool
+  gives a warning for a building outside this range.
+- Inside the range, k = 1.2 and k = 1.6 are not upper bounds. They are
+  sufficient for approximately 90% of the zone and sector cases of these
+  buildings. This report does not change k. The engineer must know that some
+  zones of some buildings get loads up to 10% (EN) or 14% (ASCE) less than
+  the measured peak.
+
+The full results are in `docs/results/uwo_buildings/`.
+
 ## What this does not show
 
 - **Small areas.** Section 5 calibrates the peak factor on full zones. It does
@@ -341,10 +506,11 @@ smaller areas, and they get larger peaks. The full results are in
 - **Mesh independence.** One step of surface refinement was tried. F
   increased by 12% between cells of 0.42 m and 0.21 m. There is no full mesh
   study.
-- **Other buildings.** The comparison uses one wind tunnel building, of one
-  type: low, with a gable roof, in open country. The peak factor comes from
-  this building only. Tall buildings, surrounding buildings and interference
-  are not tested.
+- **Other buildings.** The CFD comparison uses one wind tunnel building, of
+  one type: low, with a gable roof, in open country. Section 6 checks the
+  peak factor on seven buildings of this type, with tunnel data only. Tall
+  buildings, steep roofs, other terrain, surrounding buildings and
+  interference are not tested.
 - **Other solvers.** The work uses one CFD code and one family of turbulence
   models.
 
@@ -387,6 +553,17 @@ To make the UWO comparison and the peak table:
        python3 tools/uwo_peaks.py peaks.csv ADW025o100D040a*.HDF
        python3 tools/uwo_peak_table.py peaks.csv
 
+For section 6, run these commands. The first one downloads seven data sets of
+1.2 GB to 1.9 GB each from NIST, one at a time, and deletes each one after
+use. It takes approximately 20 minutes for each data set.
+
+       tools/uwo_buildings.sh work/uwo_buildings
+       python3 tools/uwo_peak_summary.py work/uwo_buildings
+       python3 tools/uwo_mirror_scatter.py work/uwo_buildings/*.csv
+
+The table scripts take the eave height in feet as their second argument, for
+example `python3 tools/uwo_peak_table.py work/uwo_buildings/jn1.csv 12`.
+
 The run named 180 is UWO angle 0 (360) degrees. A UWO angle theta is the
 direction 180 - theta in this repository.
 
@@ -397,6 +574,11 @@ run the CFD again. It contains:
 - The measured and the calculated mean Cp at each tap (`uwo_im_*_taps.csv`).
 - The peak and the mean Cp of each zone at each wind angle
   (`uwo_im_peaks.csv`).
+- For section 6, `uwo_buildings/`: the zone peaks of each building for each
+  code (`<set>.csv`, `<set>_asce.csv`), their tables (`<set>.txt`,
+  `<set>_asce.txt`), the summary (`summary.txt`) and the mirror scatter
+  (`mirror_scatter.txt`). `im1.csv` and `im1_asce.csv` are copies of
+  `uwo_im_peaks.csv` and `uwo_im_peaks_asce.csv`.
 - The force histories and the domains of the runs.
 - The probes of the empty domain.
 - The round-trip checks.

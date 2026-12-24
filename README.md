@@ -34,7 +34,13 @@ OpenFOAM v2606 (openfoam.com) in the `opencfd/openfoam-run:2606` container
   (`pvbatch --force-offscreen-rendering`): Cp on the building, wind speed in
   two planes, streamlines.
 - `tools/uwo_peaks.py`, `tools/uwo_peak_table.py`: peak against mean Cp
-  by EN 1991-1-4 zone from the UWO time series, all 37 wind angles.
+  by EN 1991-1-4 zone from the UWO time series, all 37 wind angles;
+  `tools/uwo_peaks_asce.py`, `tools/uwo_peak_table_asce.py` the same by
+  ASCE 7-22 zone.
+- `tools/uwo_buildings.sh`, `tools/uwo_peak_summary.py`,
+  `tools/uwo_mirror_scatter.py`: the same on seven buildings of the database,
+  the factor each zone needs, and the scatter between mirror-image wind angles
+  (validation section 6).
 - `tools/compare_uwo.py`: tap by tap against the UWO/NIST wind tunnel data of
   generic low buildings (BLWT-SS20-2003, HDF4 files from
   https://s3.amazonaws.com/nist-el/resilience_multihazards/winddata/, read with
@@ -46,7 +52,8 @@ OpenFOAM v2606 (openfoam.com) in the `opencfd/openfoam-run:2606` container
 ISM's analysis intact; the inlet's wind profile holds; mean Cp on a box against
 EN 1991-1-4; and tap by tap against the UWO/NIST wind tunnel data of a generic
 low building, where the means agree (correlation 0.97-0.98); and the peak
-factor on mean pressures that the tunnel's time series call for (1.2). It also
+factor on mean pressures that the tunnel's time series call for (1.2), checked
+on seven buildings of the database (sufficient in 88 of 98 zone cases). It also
 says what the work does not show, and how to reproduce every result.
 
 ![Mean Cp on the UWO building](docs/images/uwo_im_090_cp.png)
@@ -55,5 +62,6 @@ says what the work does not show, and how to reproduce every result.
 
 GPL-3.0-or-later (LICENSE), as OpenFOAM, whose `windAroundBuildings` tutorial
 the case started from, and ifc_structural_mechanics. The per-tap tables in
-`docs/results/uwo_im_*_taps.csv` are derived from the UWO/NIST data (Ho, Surry
+`docs/results/uwo_im_*_taps.csv` and the zone peaks in
+`docs/results/uwo_buildings/` are derived from the UWO/NIST data (Ho, Surry
 and Morrish, BLWT-SS20-2003; references in docs/validation.md).
