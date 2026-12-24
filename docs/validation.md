@@ -1,3 +1,15 @@
+---
+papersize: a4
+geometry: margin=20mm
+header-includes:
+  - |
+    ```{=latex}
+    \usepackage{float}
+    \floatplacement{figure}{H}
+    \setkeys{Gin}{width=\linewidth}
+    ```
+---
+
 # Wind loads from CFD for IFC structural analysis models: validation
 
 Bruno Postle, December 2026. This is work in progress. Refer to [What this
